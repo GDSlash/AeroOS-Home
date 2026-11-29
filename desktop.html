@@ -712,7 +712,7 @@
         event.stopPropagation();
         });
 
-        $("footer img").on("click", function () {
+        $("footer img").not("#dock-downloads img").on("click", function () {
         $(this).removeClass("jump");
         void this.offsetWidth;
         $(this).addClass("jump");
