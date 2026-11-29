@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/platform-web-lightgrey" alt="Platform: web">
   </p>
 
-  [Open the repository](https://github.com/GDSlash/AeroOS-Home) · [Project documentation](wiki/Home.md) · [Report a bug](https://github.com/GDSlash/AeroOS-Home/issues)
+  [Open the repository](https://github.com/GDSlash/AeroOS-Home) · [Report a bug](https://github.com/GDSlash/AeroOS-Home/issues)
 </div>
 
 ---
