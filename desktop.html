@@ -445,10 +445,29 @@
 #spotlight-empty{padding:28px 12px;text-align:center;color:#8993a1}
 #spotlight-footer{padding:8px 13px;border-top:1px solid rgba(80,95,115,.16);font-size:10px;color:#929ba8}
 @media(max-width:520px){#spotlight-overlay{padding-top:7vh}#spotlight-input{font-size:19px}#spotlight-hint{display:none}}
+</style>
+<style id="notification-center-styles">
+#notification-center-menu-item{padding:0 5px}
+#notification-center-trigger{border:0;background:transparent;color:inherit;padding:0 3px;font:inherit;cursor:pointer}
+#notification-center-trigger:hover{color:#fff;text-shadow:0 0 3px #2467b5}
+#notification-center{position:fixed;z-index:100001;top:25px;right:12px;width:min(350px,calc(100vw - 24px));max-height:calc(100vh - 42px);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.72);border-radius:10px;background:linear-gradient(145deg,rgba(247,249,252,.97),rgba(218,225,235,.96));box-shadow:0 12px 38px #0005,inset 0 1px #fff;color:#27313d;font:13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#notification-center.open{display:flex;animation:nc-in .18s ease-out}
+@keyframes nc-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+#notification-center-header{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 10px;border-bottom:1px solid #9ca8b733}
+#notification-center-header strong{font-size:15px}
+#notification-center-header button{border:0;border-radius:4px;padding:4px 7px;background:#fff9;color:#526174;font-size:11px;cursor:pointer}
+#notification-center-list{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.nc-empty{padding:30px 12px;text-align:center;color:#8490a0}
+.nc-card{padding:11px 12px;border:1px solid #9ba8b844;border-radius:8px;background:linear-gradient(#fff,#edf1f6);box-shadow:0 2px 5px #0000000c}
+.nc-card strong{display:block;margin-bottom:4px;font-size:12px}
+.nc-card p{margin:0;color:#536071;line-height:1.4;overflow-wrap:anywhere}
+.nc-card time{display:block;margin-top:7px;color:#929cab;font-size:10px}
+#notification-center-footer{padding:8px 13px;border-top:1px solid #9ca8b733;color:#8792a0;font-size:10px}
+.aero-window-control img{transition:filter .1s}
 </style></head>
 
 <body>
-<div id="notifications" aria-live="polite" aria-atomic="false"></div>
+<div id="notifications" aria-live="polite" aria-atomic="false"></div><aside id="notification-center" aria-label="Notification Center" aria-hidden="true"><div id="notification-center-header"><strong>Notification Center</strong><button id="notification-center-clear" type="button">Clear All</button></div><div id="notification-center-list"><div class="nc-empty">You’re all caught up.</div></div><div id="notification-center-footer">Recent notifications</div></aside>
 
   <header>
     <ul class="left">
@@ -639,7 +658,7 @@
         </div>
       </li>
       <li id="spotlight-menu-item"><button id="spotlight-trigger" type="button" aria-label="Open Spotlight" title="Spotlight"><i class="fa fa-search"></i></button></li>
-      <li><i class="fa fa-bars"></i></li>
+      <li id="notification-center-menu-item"><button id="notification-center-trigger" type="button" aria-label="Open Notification Center" title="Notification Center"><i class="fa fa-bars"></i></button></li>
     </ul>
   </header>
 
@@ -752,24 +771,49 @@
         }
         });
     });
+    const aeroOSNotificationHistory = [];
+    function renderNotificationCenter() {
+      const list = document.getElementById("notification-center-list");
+      if (!list) return;
+      list.replaceChildren();
+      if (!aeroOSNotificationHistory.length) {
+        const empty = document.createElement("div");
+        empty.className = "nc-empty";
+        empty.textContent = "You’re all caught up.";
+        list.append(empty);
+        return;
+      }
+      aeroOSNotificationHistory.slice().reverse().forEach(item => {
+        const card = document.createElement("article");
+        card.className = "nc-card";
+        const heading = document.createElement("strong");
+        heading.textContent = item.title;
+        const message = document.createElement("p");
+        message.textContent = item.content;
+        const time = document.createElement("time");
+        time.dateTime = item.created.toISOString();
+        time.textContent = item.created.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+        card.append(heading,message,time);
+        list.append(card);
+      });
+    }
     function notify(title, content, duration = 4000) {
       const container = document.getElementById("notifications");
       if (!container) return;
-
+      const entry = {title:String(title),content:String(content),created:new Date()};
+      aeroOSNotificationHistory.push(entry);
+      if (aeroOSNotificationHistory.length > 40) aeroOSNotificationHistory.shift();
+      renderNotificationCenter();
       const card = document.createElement("div");
       card.className = "notification";
-
       const heading = document.createElement("div");
       heading.className = "notification__title";
-      heading.textContent = title;
-
+      heading.textContent = entry.title;
       const message = document.createElement("div");
       message.className = "notification__content";
-      message.textContent = content;
-
+      message.textContent = entry.content;
       card.append(heading, message);
-      container.prepend(card); // Newest notification appears at the top.
-
+      container.prepend(card);
       let removed = false;
       function dismiss() {
         if (removed) return;
@@ -777,13 +821,25 @@
         card.classList.add("is-leaving");
         card.addEventListener("animationend", () => card.remove(), { once: true });
       }
-
       const timer = setTimeout(dismiss, duration);
-      card.addEventListener("click", () => {
-        clearTimeout(timer);
-        dismiss();
-      });
+      card.addEventListener("click", () => { clearTimeout(timer); dismiss(); });
     }
+    (() => {
+      const trigger = document.getElementById("notification-center-trigger");
+      const panel = document.getElementById("notification-center");
+      const clear = document.getElementById("notification-center-clear");
+      if (!trigger || !panel || !clear) return;
+      const toggle = force => {
+        const open = typeof force === "boolean" ? force : !panel.classList.contains("open");
+        panel.classList.toggle("open",open);
+        panel.setAttribute("aria-hidden",String(!open));
+      };
+      trigger.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();toggle();});
+      panel.addEventListener("click",event=>event.stopPropagation());
+      document.addEventListener("click",event=>{if(!event.target.closest("#notification-center"))toggle(false);});
+      clear.addEventListener("click",()=>{aeroOSNotificationHistory.length=0;renderNotificationCenter();});
+      document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel.classList.contains("open"))toggle(false);});
+    })();
 
     // Example:
     notify("Welcome to AeroOS", "Your new system is ready.");
@@ -798,7 +854,7 @@
 
     webamp.renderWhenReady(document.getElementById("app"));
   </script>
-<script>(()=>{const names=["App Store","Assistant","Books","Calculator","Calendar","Camera","Charts","Chess","Code","Console","Contacts","Dictionary","Disk Utility","Finder","Font Book","Game Center","GarageBand","Grapher","Internet Chat","Keynote","Mail","Maps","Minecraft","Movie Maker","Music","Notes","Pages","Photo Booth","Pixelmator","Preview","QuickTime","Screencast","System Monitor","System Preferences","Time Machine","Weather","Web Browser","XProtect"],icons={"App Store":"App Store.png","Assistant":"Assistant.png","Books":"Books.png","Calculator":"Calculator.png","Calendar":"Calendar.png","Camera":"Camera.png","Charts":"Charts.png","Chess":"Chess.png","Code":"Code.png","Console":"Console.png","Contacts":"Contacts.png","Dictionary":"Dictionary.png","Disk Utility":"Disk Utility.png","Finder":"Finder.png","Font Book":"Font Book.png","Game Center":"Game Center.png","GarageBand":"GarageBand.png","Grapher":"Grapher.png","Internet Chat":"Internet Chat.png","Keynote":"Keynote.png","Mail":"Mail.png","Maps":"Maps.png","Minecraft":"Minecraft.png","Movie Maker":"Movie Maker.png","Music":"Music.png","Notes":"Notes.png","Pages":"Pages.png","Photo Booth":"Photo Booth.png","Pixelmator":"Pixelmator.png","Preview":"Preview.png","QuickTime":"QuickTime.png","Screencast":"Screencast.png","System Monitor":"System Monitor.png","System Preferences":"System Preferences.png","Time Machine":"Time Machine.png","Weather":"Weather.png","Web Browser":"Web Browser.png","XProtect":"XProtect.png"},layer=document.getElementById('window-layer'),lp=document.getElementById('launchpad'),grid=lp.querySelector('.launchpad-grid'),search=lp.querySelector('.launchpad-search');let z=30,active=null;function focus(w){document.querySelectorAll('.aero-window').forEach(x=>x.classList.remove('is-active'));w.classList.remove('is-minimized');w.classList.add('is-active');w.style.zIndex=++z;active=w}function showLP(force){const on=typeof force==='boolean'?force:!lp.classList.contains('visible');lp.classList.toggle('visible',on);lp.setAttribute('aria-hidden',String(!on));if(on){search.value='';render();search.focus()}}function openApp(n){if(n==='Launchpad'){showLP(true);return}let w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app===n);if(w){focus(w);showLP(false);return}w=document.createElement('section');w.className='aero-window is-active';w.dataset.app=n;w.style.zIndex=++z;w.innerHTML='<div class="aero-titlebar"><div class="aero-window-controls"><button class="aero-window-control" data-a="close" aria-label="Close"><img src="assets/misc/Close.png" alt=""></button><button class="aero-window-control" data-a="minimize" aria-label="Minimize"><img src="assets/misc/Minimize.png" alt=""></button><button class="aero-window-control" data-a="max" aria-label="Full screen"><img src="assets/misc/Full-screen.png" alt=""></button></div><span class="aero-window-title"></span></div><div class="aero-window-body"><iframe title=""></iframe></div>';w.querySelector('.aero-window-title').textContent=n;const f=w.querySelector('iframe');f.title=n;const externalApps={'Music':'https://gdsmusic.vercel.app','Minecraft':'https://eaglercraft-1-8-wasm.vercel.app','Web Browser':'https://klarbrowser-48hl4gyks-slash-studios.vercel.app','Chess':'https://chess.vercel.app'};f.src=externalApps[n]||('applications/'+n+'.html');f.allow='autoplay; fullscreen; picture-in-picture; gamepad';f.allowFullscreen=true;f.loading='eager';layer.append(w);focus(w);showLP(false);w.addEventListener('mousedown',()=>focus(w));w.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,img=b.querySelector('img'),base=a==='close'?'Close':a==='minimize'?'Minimize':'Full-screen';b.onmouseenter=()=>img.src='assets/misc/'+base+' (Hover).png';b.onmouseleave=()=>img.src='assets/misc/'+base+'.png';b.onclick=e=>{e.stopPropagation();if(a==='close'){w.remove();if(active===w)active=null}else if(a==='minimize')w.classList.add('is-minimized');else{w.classList.toggle('is-maximized');focus(w)}}});const bar=w.querySelector('.aero-titlebar');bar.ondblclick=()=>{w.classList.toggle('is-maximized');focus(w)};bar.onmousedown=e=>{if(e.target.closest('.aero-window-controls')||w.classList.contains('is-maximized'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;function move(ev){w.style.left=ev.clientX-dx+'px';w.style.top=ev.clientY-dy-24+'px';w.style.transform='none'}function stop(){document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',stop)}document.addEventListener('mousemove',move);document.addEventListener('mouseup',stop)}}function render(){const q=search.value.toLowerCase(),list=names.filter(n=>n.toLowerCase().includes(q));grid.innerHTML='';if(!list.length){const p=document.createElement('p');p.className='launchpad-empty';p.textContent='No apps found';grid.append(p);return}list.forEach(n=>{const b=document.createElement('button');b.className='launchpad-app';b.type='button';const i=document.createElement('img');i.src='assets/img/apps/'+icons[n];i.alt='';const s=document.createElement('span');s.textContent=n;b.append(i,s);b.onclick=()=>openApp(n);grid.append(b)})}lp.querySelector('.launchpad-close').onclick=()=>showLP(false);search.oninput=render;lp.onclick=e=>{if(e.target===lp)showLP(false)};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lp.classList.contains('visible'))showLP(false);if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='w'&&active){active.remove();active=null}});document.querySelectorAll('footer li[data-title]').forEach(li=>li.addEventListener('click',e=>{e.stopPropagation();if(li.dataset.title!=='Trash')openApp(li.dataset.title)}));document.querySelectorAll('#Desktop span.icon').forEach(el=>el.addEventListener('dblclick',()=>{const n=['Macintosh HD','OS Original'].includes(el.dataset.title)?'Finder':el.dataset.title;if(names.includes(n))openApp(n)}));window.addEventListener('aeroos:open-app',e=>{const n=e.detail&&e.detail.app;if(n==='Finder'){openApp('Finder');const w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(w)w.querySelector('iframe').src='applications/Finder.html';return}if(names.includes(n))openApp(n)});render()})();
+<script>(()=>{const names=["App Store","Assistant","Books","Calculator","Calendar","Camera","Charts","Chess","Code","Console","Contacts","Dictionary","Disk Utility","Finder","Font Book","Game Center","GarageBand","Grapher","Internet Chat","Keynote","Mail","Maps","Minecraft","Movie Maker","Music","Notes","Pages","Photo Booth","Pixelmator","Preview","QuickTime","Screencast","System Monitor","System Preferences","Time Machine","Weather","Web Browser","XProtect"],icons={"App Store":"App Store.png","Assistant":"Assistant.png","Books":"Books.png","Calculator":"Calculator.png","Calendar":"Calendar.png","Camera":"Camera.png","Charts":"Charts.png","Chess":"Chess.png","Code":"Code.png","Console":"Console.png","Contacts":"Contacts.png","Dictionary":"Dictionary.png","Disk Utility":"Disk Utility.png","Finder":"Finder.png","Font Book":"Font Book.png","Game Center":"Game Center.png","GarageBand":"GarageBand.png","Grapher":"Grapher.png","Internet Chat":"Internet Chat.png","Keynote":"Keynote.png","Mail":"Mail.png","Maps":"Maps.png","Minecraft":"Minecraft.png","Movie Maker":"Movie Maker.png","Music":"Music.png","Notes":"Notes.png","Pages":"Pages.png","Photo Booth":"Photo Booth.png","Pixelmator":"Pixelmator.png","Preview":"Preview.png","QuickTime":"QuickTime.png","Screencast":"Screencast.png","System Monitor":"System Monitor.png","System Preferences":"System Preferences.png","Time Machine":"Time Machine.png","Weather":"Weather.png","Web Browser":"Web Browser.png","XProtect":"XProtect.png"},layer=document.getElementById('window-layer'),lp=document.getElementById('launchpad'),grid=lp.querySelector('.launchpad-grid'),search=lp.querySelector('.launchpad-search');let z=30,active=null;function focus(w){document.querySelectorAll('.aero-window').forEach(x=>x.classList.remove('is-active'));w.classList.remove('is-minimized');w.classList.add('is-active');w.style.zIndex=++z;active=w}function showLP(force){const on=typeof force==='boolean'?force:!lp.classList.contains('visible');lp.classList.toggle('visible',on);lp.setAttribute('aria-hidden',String(!on));if(on){search.value='';render();search.focus()}}function openApp(n){if(n==='Launchpad'){showLP(true);return}let w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app===n);if(w){focus(w);showLP(false);return}w=document.createElement('section');w.className='aero-window is-active';w.dataset.app=n;w.style.zIndex=++z;w.innerHTML='<div class="aero-titlebar"><div class="aero-window-controls"><button class="aero-window-control" data-a="close" aria-label="Close"><img src="assets/misc/Close.png" alt=""></button><button class="aero-window-control" data-a="minimize" aria-label="Minimize"><img src="assets/misc/Minimize.png" alt=""></button><button class="aero-window-control" data-a="max" aria-label="Full screen"><img src="assets/misc/Full-screen.png" alt=""></button></div><span class="aero-window-title"></span></div><div class="aero-window-body"><iframe title=""></iframe></div>';w.querySelector('.aero-window-title').textContent=n;const f=w.querySelector('iframe');f.title=n;const externalApps={'Music':'https://gdsmusic.vercel.app','Minecraft':'https://eaglercraft-1-8-wasm.vercel.app','Web Browser':'https://klarbrowser-48hl4gyks-slash-studios.vercel.app','Chess':'https://chess.vercel.app'};f.src=externalApps[n]||('applications/'+n+'.html');f.allow='autoplay; fullscreen; picture-in-picture; gamepad';f.allowFullscreen=true;f.loading='eager';layer.append(w);focus(w);showLP(false);w.addEventListener('mousedown',()=>focus(w));w.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,img=b.querySelector('img'),base=a==='close'?'Close':a==='minimize'?'Minimize':'Full-screen';const setControlsHover=hovered=>{w.querySelectorAll('.aero-window-control').forEach(control=>{const controlBase=control.dataset.a==='close'?'Close':control.dataset.a==='minimize'?'Minimize':'Full-screen';control.querySelector('img').src='assets/misc/'+controlBase+(hovered?' (Hover)':'')+'.png'})};b.addEventListener('mouseenter',()=>setControlsHover(true));b.addEventListener('mouseleave',()=>setControlsHover(false));b.onclick=e=>{e.stopPropagation();if(a==='close'){w.remove();if(active===w)active=null}else if(a==='minimize')w.classList.add('is-minimized');else{w.classList.toggle('is-maximized');focus(w)}}});const bar=w.querySelector('.aero-titlebar');bar.ondblclick=()=>{w.classList.toggle('is-maximized');focus(w)};bar.onmousedown=e=>{if(e.target.closest('.aero-window-controls')||w.classList.contains('is-maximized'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;function move(ev){w.style.left=ev.clientX-dx+'px';w.style.top=ev.clientY-dy-24+'px';w.style.transform='none'}function stop(){document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',stop)}document.addEventListener('mousemove',move);document.addEventListener('mouseup',stop)}}function render(){const q=search.value.toLowerCase(),list=names.filter(n=>n.toLowerCase().includes(q));grid.innerHTML='';if(!list.length){const p=document.createElement('p');p.className='launchpad-empty';p.textContent='No apps found';grid.append(p);return}list.forEach(n=>{const b=document.createElement('button');b.className='launchpad-app';b.type='button';const i=document.createElement('img');i.src='assets/img/apps/'+icons[n];i.alt='';const s=document.createElement('span');s.textContent=n;b.append(i,s);b.onclick=()=>openApp(n);grid.append(b)})}lp.querySelector('.launchpad-close').onclick=()=>showLP(false);search.oninput=render;lp.onclick=e=>{if(e.target===lp)showLP(false)};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lp.classList.contains('visible'))showLP(false);if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='w'&&active){active.remove();active=null}});document.querySelectorAll('footer li[data-title]').forEach(li=>li.addEventListener('click',e=>{e.stopPropagation();if(li.dataset.title!=='Trash')openApp(li.dataset.title)}));document.querySelectorAll('#Desktop span.icon').forEach(el=>el.addEventListener('dblclick',()=>{const n=['Macintosh HD','OS Original'].includes(el.dataset.title)?'Finder':el.dataset.title;if(names.includes(n))openApp(n)}));window.addEventListener('aeroos:open-app',e=>{const n=e.detail&&e.detail.app;if(n==='Finder'){openApp('Finder');const w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(w)w.querySelector('iframe').src='applications/Finder.html';return}if(names.includes(n))openApp(n)});render()})();
 
 // Downloads stack and shared Finder/desktop IndexedDB folder.
 (()=>{const DB='aeroOS-files',STORE='entries',ROOT='root',downloadsButton=document.getElementById('dock-downloads'),fan=document.getElementById('downloads-fan');let fileDB=null;
