@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AeroOS | Desktop</title>
+  <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    :where(*) {
+      cursor: url('assets/cursors/Default.cur'), auto;
+    }
+
+    body {
+        background: url("assets/img/wallpaper/system1.jpg")
+        center center / cover fixed no-repeat;
+        font-family: Helvetica, sans-serif;
+        margin: 0;
+        overflow: hidden;
+        padding: 0;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    input,
+    textarea,
+    select,
+    [contenteditable="true"] {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+#notifications {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(340px, calc(100vw - 40px));
+  pointer-events: none;
+}
+
+.notification {
+  box-sizing: border-box;
+  padding: 12px 14px;
+  color: #222;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  background: linear-gradient(#f8f8f8, #e9e9e9);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.28);
+  overflow-wrap: anywhere;
+  animation: notification-in 300ms ease-out both;
+}
+
+.notification__title {
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+
+.notification__content {
+  color: #444;
+}
+
+.notification.is-leaving {
+  animation: notification-out 250ms ease-in both;
+}
+
+@keyframes notification-in {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes notification-out {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(20px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification,
+  .notification.is-leaving {
+    animation-duration: 1ms;
+  }
+}
+
+
+    header {
+        background: linear-gradient(to bottom, #e6e6e6 0%, #a3a3a3 100%);
+        display: block;
+        font-size: 0.9em;
+        height: 1.3em;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: url('assets/cursors/Default.cur');
+    }
+
+    header ul.right {
+        cursor: url('assets/cursors/Pointer.cur');
+    }
+
+    header ul {
+        margin: 0 5px;
+        padding: 0 3px;
+    }
+
+    header li {
+        display: inline-block;
+        line-height: 1.3em;
+        padding: 0 0.5em;
+        position: relative;
+    }
+
+    header .left { float: left; }
+    header .right { float: right; }
+
+    a {
+        color: #000;
+        text-decoration: none;
+    }
+
+    a:hover { text-decoration: underline; }
+
+    header .selected {
+        background: linear-gradient(to bottom, #5978f5 0%, #335ef6 100%);
+        color: #fff;
+        border-bottom: 0.1em solid #5978f5;
+    }
+
+    .visible { display: block !important; }
+
+    .shortcut::after {
+        content: attr(shortcut);
+        float: right;
+        padding-right: 20px;
+    }
+
+    .search { padding: 5px 10px !important; }
+
+    .noChoice { color: #adadad; }
+
+    .noChoice:hover {
+        background: #fff !important;
+        color: #adadad !important;
+    }
+
+    #volume-icon-li { width: 2em; }
+
+    .submenu { display: none; }
+
+    .submenu input[type="text"] {
+        border-radius: 2em;
+        border: 1px solid #333;
+        height: 2em;
+        padding: 0 10px;
+    }
+
+    .submenu input[type="range"] {
+        transform: rotate(-90deg);
+        margin-left: -50px;
+        margin-top: 65px;
+    }
+
+    .submenu ul {
+        background: #fff;
+        border-radius: 0 0 5px 5px;
+        color: #333;
+        font-size: 14px;
+        left: 0;
+        margin: 0 !important;
+        overflow: hidden;
+        padding: 0 5px 0 0;
+        position: absolute;
+        top: 1.3em;
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .submenu ul.volume {
+        height: 10em;
+        width: 2em;
+        margin: 0;
+        padding: 0;
+        position: absolute;
+        overflow: visible;
+    }
+
+    .submenu ul.volume li {
+        margin: 0;
+        padding: 0;
+    }
+
+    .submenu ul li {
+        display: block !important;
+        float: none;
+        font-weight: 400;
+        margin-right: 75px;
+        padding: 2.5px 0 2.5px 15px;
+        width: 100%;
+    }
+
+    .submenu ul li.spacer {
+        background: rgba(211, 211, 211, 0.8);
+        height: 1px !important;
+        margin: 2px 0;
+        padding: 0;
+        position: relative;
+        width: 102%;
+    }
+
+    .submenu li:hover:not(.volume) {
+        background: linear-gradient(to bottom, #5978f5 0%, #335ef6 100%);
+        color: #fff;
+    }
+
+    .submenu .hasSubMenu::after {
+        content: "\f04b";
+        display: inline-block;
+        font-family: FontAwesome;
+        font-size: 0.8em;
+        position: absolute;
+        right: 25px;
+    }
+
+    #Desktop {
+        display: flex;
+        align-content: flex-start;
+        flex-direction: column;
+        align-items: flex-end;
+        height: 85vh;
+        padding: 25px;
+        position: absolute;
+        right: 0;
+        text-align: right;
+        width: 100%;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    #Desktop span.icon {
+        display: block;
+        margin: 5px 0;
+        text-align: center;
+        transition: all 0.2s;
+        width: auto;
+        pointer-events: auto;
+    }
+
+    #Desktop span.icon::after {
+        color: #fff;
+        content: attr(data-title);
+        display: block;
+        margin-bottom: 10px;
+        padding: 1px 5px;
+        text-shadow: 0 0 4px #000;
+        transition: all 0.2s;
+    }
+
+    #Desktop span.icon img {
+        border: 2px solid transparent;
+        border-radius: 6px;
+        transition: all 0.2s;
+        width: 75px;
+    }
+
+    .focus img {
+        border: 2px solid rgba(225, 225, 225, 0.5) !important;
+        border-radius: 6px;
+    }
+
+    span.focus::after {
+        background: #146ece;
+        border-radius: 15px;
+        text-shadow: none !important;
+    }
+
+    footer {
+        bottom: 0;
+        display: inline-block;
+        height: 4.4em;
+        left: 50%;
+        min-width: 35em;
+        padding: 0 10px;
+        perspective: 1000px;
+        position: absolute;
+        text-align: center;
+        transform: translateX(-50%);
+    }
+
+    footer::before {
+        background: linear-gradient(to top, #e6e6e6 0%, #a3a3a3 100%);
+        bottom: 0;
+        content: "";
+        height: 4em;
+        left: 0;
+        margin-top: 15px;
+        position: absolute;
+        right: 0;
+        top: 0;
+        transform: rotateX(45deg);
+        width: 100%;
+        z-index: -1;
+    }
+
+    footer ul {
+        display: inline-block;
+        margin: 0 0.1em;
+        padding: 0;
+        transform-origin: bottom center !important;
+    }
+
+    footer li {
+        display: inline-block;
+        position: relative;
+        transform: scale(1);
+        transform-origin: bottom center;
+        transition: transform 2s;
+        vertical-align: top;
+    }
+
+    footer li::before {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 12px;
+        color: #fff;
+        content: attr(data-title);
+        display: block;
+        float: left;
+        font-size: 0.9em;
+        left: 50%;
+        margin: 2px auto;
+        opacity: 0;
+        padding: 0 10px;
+        position: absolute;
+        text-align: center;
+        top: -35px;
+        transform: translateX(-50%);
+        transform-origin: bottom center !important;
+        visibility: hidden;
+        width: auto;
+    }
+
+    footer li:hover::before {
+        opacity: 1;
+        top: -45px;
+        visibility: visible;
+    }
+
+    .jump {
+        animation: jump 600ms 2 cubic-bezier(0.4, 0.01, 0.6, 0.99);
+    }
+
+    footer img {
+        align-items: center;
+        bottom: 0;
+        display: flex;
+        justify-content: center;
+        margin: 0 5px;
+        position: relative;
+        transform: scale(1);
+        transform-origin: bottom center !important;
+        transition: all 0.2s;
+        width: 4em;
+        -webkit-box-reflect: below -5px
+        linear-gradient(to top, rgba(230, 230, 230, 0.2), transparent);
+    }
+
+    footer img:hover {
+        margin: 0 10px;
+        transform: scale(1.2);
+    }
+
+    @keyframes jump {
+        0% { bottom: 0; }
+        50% { bottom: 20px; padding-bottom: 20px; }
+        100% { bottom: 0; }
+    }
+
+    @media (max-width: 600px) {
+        footer { min-width: 0; }
+        footer img { width: 2.8em; }
+        header { font-size: 0.72em; }
+    }
+
+    @keyframes rwdcur83282 {
+        0%,16.566666666667%,100% {cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFRklEQVRYhe2WS2xcVx3Gf/cx9zV3PJ7JzNie2ImT2rHV4uKYShEQtcIg1AgWtAt2dIWABRtUVeyQ2m6Q2HSFkBCKiGCDeGwAQUFKi5s6hOCSB3HiR2rHr/GM7RnPzH2cO3fOZREJsagTbMGq+TZncc75/j+do++cPzzRE33cpRx2Q5p8r8vgaYXhMy1OjHgoKlTWYXVB1Vfvynh75/8C0Eep8Hnjwle/Of2dH0SfLjnqaAGlmEIqUK/Dygrc73j89NJr3/VXfnOJsFL5nwF8grHJ1we/95NzX/rc1PFnB8CEvxgxa2qCrqcQAuIY0mdhvgZvv/+A2R9++Sy1W/94nLf2uAWfVEemvp9/9RcvfuHCM7mBARBADG1P5W64x347otVKqNclYV5HT8PgSBZx+sVvbcz96Vf4teqRAfrJ9L9uv/yz82NTE9nRIkgNIgO6kIphpl5htx2zv+/jeQqibONLEBo4pV4WNtSReO3qb+kE4ZEAvsjQK2MK3xA9Dbb8JTRhYFsuqrDoSIUPt5vMe008L6SdSaMMWASqIEh81jY3qS0uPxWG+zfYvX/70AD9WP1f006/UdatExk7A0qXir9Iu17HzuYh0KlUPa4EDXw/xHquj44raGktao0qm3N/p6EFRFbSYGPxXTqh+Kg66kEAI7b7meJA6ryZl0TRNlq7hbUf4Nf/yZ25X5MYe4w4Gl49pGY6eK7PvtFivb7J0t/eZ4caIhdBuefrDAyMH1RHP2hi3DZfUPUGYUdBsxy6ho+TzpNIi67f5sHsz3GGpjnlu7Qu5NlwdlhfWiDa3cDLdBGaQEYSssBQeZKl+WuHApiweS7Tl6ZvbIzMsWP0lMsYpkm31SJqNNi7PQM9t9l+8yVm1y/TrYR0RJu4R0XGXZAJ0uJhPkf7z3L5kCeQHj1Z6J+axDB1FNehawZ0LUGqV6WpbhKdqxFNxQyXfsR7YhnRMIibCYgC6DlktoyTLpGyijRd8+nksFdwSzTXP2UGZzBSSK2Dj0qrvcuDa++w5+8gJ1QKhVP8/s4ipbGTaKOjKHIYohyGkiWJdNTEJuwmiJn3Ggfl8ECAv25sXXtFa0x3LZPEhFZllcUbs0S2ihyEifOn2clYbMUQ31xleNLCTmugdlC7EZrmoiRdNAyUm/duHlTnwBTcqzUvS7sdYbbZrS1yZ26W0AFRkthnIDdcQu3NYFogpeT+3Dxh60Msex/LbmK5AictsDMdOosb7x4aoB50rl6cWbiup32qW3dJ+kD2gz4IQxPHCZQusQXjxQzYgAHL87dYWZ0hSe1huAIrH7P14z9cj/faH5kAePRLKJa3PXX6afl8nBJW7HahJFGycOrZk5DLENgGu4nCB/u1hxAOdOKA7cYyolMlMQRL337nTenHV44CQBDJlatLXnb6eXvYKCSuzCZIB8amTiJsC2FZFIol3q7dR9EVtLROyjVwe1zMXouVr9y41Fn13wL8IwEAQb0l56WeFAtDSo+VV213wE0VThRJLIdIMQgSDSvn0DQjtIyOmbJjvW1U2xdbfxb3xFuyHi88qsBjv2Ngv9qIt+tN2Yk1Tc8NmW6u2KsqiqNK3VbARJO2bClSiFA2oyvxPe+X/h+937UuxmvRdSB+lPl/2xEZpsmJvrI2OTSa+uy5F46PDz2VK+tpM+9LVW7WO82ba3vry2v1B81V/4aoyOvBZnCHGu3HGR+mJ1QBx3AZHBt3z2R6rZJMlHzb6/p+SLMVxFUvDCp4nYq/QwM4sAc4KsC/QY4dw4ljdNNMG9WqF/LwmOV/jPIIvk/0MdW/AJ3UZxqAp4JEAAAAAElFTkSuQmCC) 9 8, auto;}
+        16.666666666667%,33.233333333333% {cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFRElEQVRYhe2WTWxc1RXHf+9z3pvvGc+MZ+JMHGKXpDCEJG0auUIp0IqCQKpUqV20Emy764ZNValS9yBRIcECUaRKlSirplJVUBHQgmoHoiYBGzslceyxx3E8k5l54/f9yYJU6qLj4KpdNX/pLK7Ovef/09U9Vwfu6q7+3yXs90CZWqXOV45LHL53lVLFQhBhexOuLcL6VbjV/58ATFKrfFt94oc/efTZ54/OtbT8cfg0CwMBBgNYW3O4eHF5eO7NF35m2X/+Pe729n8NoMXRE788+ItXzzz5yKmp4w3IAgVYMmFRBs+DMIQkgdU+vGu1mX/pqZN0P7l0p9rynTbcy+SxH6VP//zBM9OnpgoN6AIWhD5Ui3Bjc0AYpnBdiyjykVtTfKdxiLh47uL55753ks7eENJeyRrpyk+FuV+dmG5+n7pIN9yhYk0hygq2D7sCvNM2MYwRlmVgGCbSA5N4EqRrRbYqs4/Zl95+A9c0/yOAx5l++pRafLZUK+NJNnawS8fbZsJpkogaA+Cvaz0GloFpDtjVCogzGZzExsGhH9ml/sb6NTZXLozzEMcl6mj1b0kTPy6LoDk+muEi9G4SD64x3zlH0DWI+xFmz+HWrSG93ghlrkw/HtCPDEZxn1DxoDY1R6aY3zfArJ79ZrWhPJSbzaPUYiRzF81w0AYDpOEqqyvvkzZNgoFNt+swenASK+/gpj125RHtXputzy5DI/c0jcaxcT5jH+Hp2eknjzw8RzlfIlcokMrkEJwEZ3PIzvl13N48/mYVzZbxzhaYOJunmxvhBhafXb+Kd2OdOImhADQPnODq8of7Anjo2JFHVSVCUHyCxEQKQ/Ryjnw5R/F4i+35efBeov3Md7EEgU68ivvxdXzLIg4jEBJijS/689DE/fu+AdszSKjieiGJkkMUPPxBB7O9yK3eErY+YuIHZzha/TUfXJ6HUUxoNyGsgFwCMQuSDqIKklXcN8BH3a211v1Th1EVHLvHlffewhoOSIpAVaT5eIvr2hIL7T6zX2+yc1NluNUn3DoP0iFISqDWQMnBcMfeN8CHnRsLz0jDh3udm6xe+BtCCuKSSJyHxukSUyeLfLC0xtLQoeUG1A9nmTz4NYjrRJZIZIMk5dFzB1l54+WOM8ZnbBdc6Y7e7fbWhusrfyepQFSCsBCjHpVpPfFVHDXkeuATi3DpyhqKEKDKBppuUChBtTlBtV5AzwUEKxsL43zGAgycYOHld/7xXqapodfTJJMQ16H12AxiNsARIoSChizFxMQsf7JCKhuSzjikch5q1kMrh9x45c0LYd/8tx2wJwAw+sum89ugpG4rdQW5JpOb0ajfk8KXE5JsikIlR0oHsuAKPsvLH6PqIelSRKYYkC5FdH4z/xowGmey51fsBsnWpY5ffOSsfkStJNkD92WoNjP4KRlP19hVRBaGN/F0ASklESoxPWMbVZMoThR5/xuvv25d6z8HjH2EewIArq5JXcMLs40ZKT81k80UGhmZTAZPVrEkhXZkYmmgFVKkSxqKnAr9HXen/cLVt82Lxovh0F/ey+BOAOza8XBnGHZMW4iUjJquHNTTkagJUayJQiotmCkYJHEsSoqX8rVROB9eGf1u9y3jD/3X/E33IyDYq/4d5wHA1XUWV9di/09/tDYWlzlZn/YP1ae9A6EulQMnEDOu3BtsmFvmhr3pbASXg+34QhiHn7LH1f9T+5kJtUqFYiaj1BVdrWVySiUWpKLtBeJQivquHfYSO+5hB1t2jyHgfpmi+x1KxX8J+XbEtyO8vSe8vb6ru/pS+hzXHl63eQaROwAAAABJRU5ErkJggg==) 9 8, auto;}
+        33.333333333333%,49.9% {cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFXElEQVRYhe2WSYwcVx3Gf/Vq6X16mXZP93h6xp54HMfYiZyQQJBRbGRHRjkEyYLITtjEBXHhAAckuCBOKAeEkLggAUIJQrHEdkBBONEoUUiEB8eMJ/aMyYxncY97rd6qq2svDgSJS9vuIE7xJz3pSa/e9/30r7fBfd3XR13SuBNyFPJFFh7eoxx5NBpbOHqjb5o3uXoJ1ldg631o6f8PUPJM5s5pX/z6G2euDmvfD8Ph78LQvhSG9ctheOFCGL74ohmeP//3diJx9gWYzN2r7z1VYJ6ZA1+deeG7x5955isnHj4OSSAN3TgMknDxn+B5EIawsdHi1VffvnZ54zvP0Xlv5W7e8t0+OMjUoa/FT/3gqRMnny8Vi+iWRdrIEAgwJOgE8O4mtNsNut0OkiRRKs3uCZ89+43Kyut/oF+vfmiAAvH8N6Unf/zI3MzZZHEC07Oxhj5N0yEt5+hL0AzhnbU2g0GdbrdDp9PDmI2Sf6zMbv7A0+aVi69gGcaHAjjD3Jce1TLfzhZy2LKJ41q4tofjuPSaKiKVpiXDW9erGEaVft+kZwyJP13GVmx038y227UKGyvvjMpQRg2UtETx+cdPfOvBzBzxSBZjy6Ru1pCiDqawMURIQt9LPyLTau3geTq+HxJ87gCKYmAFLlpOEDv+6efMy6+9hF5vjgVwdG/51NThqQPpQh4tmWLPiQeYG0o0Fje5WdsBJUrv2gbvtRI0GkOCYIB8foGpQ0n6YQ8zdCDhoZXSnzQLxSPo9cWxAI6VCp9Vog5D2ihygCsHxPJpyp+fI3drks2XV3G9DH15AX0uIPZUmdTROC21j4OD7dj0uh06u+9DMX+IVcYDeGLv1Kc01UdSHdzQQPY8HNfEbrUQikTudA1b/zVLX3gWISSk2Swdp4NvWXQbVZq1GkGjBoEHc/mHRuWMBDDtLiF76FTr9G6uE/R2CdwukThYikn8cIHkuSPM5H7K4pW3EWsCzyyDlwclC1ISlBgIDeRBZmyAv92+tZEbbu/r31wllICoQEQhjEDh8RnyZx7izcoiQbpEpjxBc01HaOsE0jrIsxBmQSuAmoLaTmdUzshtaBm9fR+PuCd91cfWfPxYiJ2RmD19kPJn5vGSDf64sctyJGT/A2WU8iSmK+EODFA6EJEgJoimYvh/uvFLGoOlsSqwaTqv64nklyckMR9GIVCg9MQ005/Yi5K3WWvq7ApY1XucXpBIpyMkjh3C+9hjDFpDeoM+UpBAsUS1Vukuh+P+gp4XXlls2UvnjkXnHVlATuLBU7OoeRMpCY3bNroa4Pqw1WhQmN9PPw5SoJCd3IeQJlGVFOs/+utG0LGWR+WIUQOA8dq2ecHNalW1qHLwZBk156AkhzhKyI49QIpDJAZX6xWk0GUiFSM+AfGsTyLjEs/63Pr5Wy8DI4/iOwHQMYOL3/t9+yV1OtqcPhhBSQ0QMZ8wGqBOxBApSGQEJAXv7qwRT8rEUoJYIiSeCHjjyZ/9xmkYr9wp4263oRVLyQ1fkXLzh9VCdEKKqdmIsDSNhgjZDW3smCBMaYiEgo2H5kY8tqnf+OHyxfZy8yeObl3/XwDo94NOpeLfrrVd4YKaLkainhyRuqoQdcWV/LhGoEYDWVZtb+D39L+013Z/Vflz5bfbvzC3jUuAeyf/kYvwv6sgR70rKyuOo3f7a0uXvUfys+asul8tikQkVxJBPGEH5vXV4aq+ZW7aW8E/gipLVmBdA8y7mY/zJozm82TS6fh0YkKeVjJq3gjcjOf6WiAkq97ybrhmUFUHbtVs0gGsezEd91EqPmga/67efxZxADiA90E/GNP3vj7C+heKpGcjfS6pCwAAAABJRU5ErkJggg==) 9 8, auto;}
+        50%,66.566666666667% {cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFXklEQVRYhe2WS2wd1RnHf/O4M3Nn7sv35esHSWOb2IkTxwmuaZUCqYhEebQV6SISpRJQsegO1myKkCp1jVSVDYhNVbUq3SCUStBKbUWTElISiOsQx7Gda8fxnfucuXfmzrObLHuJjdRV85e+1Tnn+/90vk/fOXBf9/X/LmGvB7IU82NMz5fkIye05INHbU2SN+OVq2vmxb/DyhdQb/wvQMkzlHtce+rMm9/73YXPXu/Gzh/juP9JHDcvx/HVC3H81ttx/NxznzYN40fPQyG/27y7uoEJxqdeGv/Ja4tPn37hwbl5LFVjQtEJKtBNgSnA1Tr0tmF1tc65c/9YunTl1WcJVr68V27pXhsOMjzzU/30G4+dOvXjscoYnhvScXpU+wpDSYVWBPUYrm2CWd1EEARGRkZK7cTMY6b5rz/jN+pfG6Aipis/59l3j+//xlNKRaEX9PGcmLAXs+G0yTFMR4btAD6/1KXdXKfV6mB7Nupobrg6OftQsP7xB7i2/bUAzu4/+cr3Fx998fDCAknPoNsysfoWsSfQ7QW07xiIFZ21AJY/W8KymnQ6NrbcxS5HCMeGH2g272yy+sX5QR7ioIUxLTt6Zu74y0P7VRj1yRxNc/DEDAfcLL3aBtqOxbZZxbJh+VYX01yj2WxTlxqYaRvtZAUlL5L8ziNnKZSLewY4XBk5nRtO7kuUwZHrxGkbcchh5PECh3J5Mp0m+XoLu9Pj/KUvqde7NAwLa0JGf3qKrtwFI0AZyX6LAwcW9gxwYrT8hKx5ODSJpDa+VEPO2Ej5DqOnU8xMCxTaVTpti0a4RWOuj/nkEKkzB7FzPh3FoR93kVISzMx8d5CPPGhhPp9ZdG9dZ9M0CXZ2SKgqyWwWURAwymXiMGTfQzq/OCnSPdKmcHyOKIyxhA4EPqEUguwgJyMo6VN7Brh+/m8tKacS92xkTUFXRfruLVQdmo5H6dvHcI6lmC6/zQV/mfDWMUT1CIKXQhIMJGRatTpWvQGNm96eAZajcOWQ6i1E9PCEHh4iCRXGH5nnwOIsW/EyF5p/QShP4HRu0928jRicI/IBaR/EQ6CWQUmDubUzyGdgD1z1vE+9hIhvKDgGyOMK088/QfHhcbzCNjfbl1l2I4aLaRZOTCIqEAkRKBEk1kDfBr2GlnUR1u78e88AN13/44YhrEZpkeRklkNnH0UbC4myXRp+lY2+x5YId9w+k4UMs6dmUCo6GIAOpOpoGQctalXZbF4Z5DNwEPUjmrohfXPhqD47/8OHIdNHyjkoJZ8b5k2WOi4rSoyQTVIulQh1jdLkOGp2CNvvImgyek4leL/1V++fjV8B/7UPBvYAYH+00fv9Ky9PPCPnQ13WHKR8iJwKWGvZOEkQVPi8UePg7DT5OEQggTGdZfLQHG5XpO8HXHzhvT8AA0fxwBIAtHrRhz/79cpv9IKFVnCR013EZIglBIQ6iGmwBJdm7JBPGWRSGsm0SNKIKZXTLP/go9/6O733v8rjXq+hm0xKtZ2Wk983JQypGUHzNMSNfp+mJuIYCUgrdCQoGwUM0SCwxcBd6+9c++XlD5tXzDe9hjuwAXcDQNsKzI0Nt7pdD2IfEnoxod32fcExJDHKaUJsqFixEIlRoq/UlM7WBzvXrr9740/r762/09uwPgH8r8q/qw/J8DB6sZg8XHlAWiyOKUfDYjiuTqmjckkpkhA1PxKDlWvRknNDWrXX/MudLedifUtcolYbWPs9AdyVViySU4xEJU5ERa2YKIuylBdEQU+khOj2erAc94Wq32K7Z/ZagLubpHv9lIp3Q6aETICYCZEjHdHexgYCILob93Vfu9J/ABG3TOrTZvBsAAAAAElFTkSuQmCC) 9 8, auto;}
+        66.666666666667%,83.233333333333% {cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFVUlEQVRYhe2WSYxcVxWGvzfVe/VqelVd1TV0u9wdV7vbluN4oB1sRQkJHYkhSBAJJVIihLBYJFsWbNgiNlkhIdgxCAlh2LDAClErQkEiGGxim3THMZ56cM3VXcOrN9crFjFSFunGFcQK/9LVvdK99/yfztXRufBIj/T/LmHSCzGMZJxyJULl6NHEuedNTZLvj2+ttdz3/2rbN66GQaP9PwHIkDZOamef++rnvvndg2dPn4ktHOCxnIIxDVUH1pvw9j+G/OKN114b7ly8AJ2dh4krPcyhx5itvD57/vsvff3VH5x9+tyMnjYYCgL3LZlcHEwgTMH0QoT57NdeGHaPfqXW+tsq4U7nvwZ4QqyceiP5nd8+9/TnVzIFA8fx6dsWHddn23FIEWOgwPYQ6jb4dwcUi7lcT1l6pt1+7238/SH2BShFjNIPF17//VNHlg8X5sskHINOv41tubRsh7oVEvEyDHWo+bDRgs7aGqZnopaM/LaUmQlaf38L33b28hD3A/hi6eS3CgfiFbESYMl1RkqXQ0IRrWMjNrpYtR3u/HNAvQ9bPbj/zjrNZpuW02QQNtCysReZO/2F/TzkvTZmtFTpxeMnv53Oq1DyQXTx3DaqFTDbN6g1t1CVkE5igNDXudut09/4ECfp4ksjhmJIkBeRDn/p/KhxdZVO8xOrY88MHC0UV3Q9LDthi3ZjHdO8i5i2CQu76As2R8QUBzsuhA7tYJfNP11mJzZgMOXQifVoT/mknz1MYj63wvz8ZybOQLk/WG7+ZRXTF4hFddRoEj2WQTWKJOYWmT5TYf43XXr5KBeuXScs1AkyLl5KZHSoQLFcxHYcJF+CpaVnuXzpzYkAjkc5JSsukjwmFF0CLHzZZjSs4t64SrXXo/zk43zvKYvdjXsE5QPoySzT+TwEPiPPBtlGjoawVD41cQYGrimOoj4Dy0TWIuiqyChskT1SQZ2bIlnIMzzQZzH1c26neyRyLzAKTFy7gyRGUQQJJAEt4iGIjj6eFGA9HN1bVL3PhlgIiYDUubMUTywixsaESo8r228ytASq4yj12y3qN68RyS6SSS8zlXmcsSejKFGkkY343rv3RpMCrHnelS8rkZfjB+coP3MKPaPgR3cQ4x7Xb7xDPzlkmJjmRHmat7YahH1wNj+guvkBVRGQi6AW0fQS4fs3L+3ls2cV3HX8P49mY9W5lWOoU2PGsQFCsk+jf4em2KUlBuwoAkYizsqZRcJoCBEgBuhAvIOWtNHC7ja17uWJAfrB+Pq7LuvaVICW9hjHLQTD5HZnnSAJTcCSx0QkkUohx7HlQ5B8AJAQkQ0Vbcol+OPW1XHXuz4xAGBeuFT/lWaEkPBQDRuTDo4cYkpgRyHQBGRNJRnXeOLIHE8+v4yW04lkNeLZJDEj7tgXa7/mo371idq3F9huuLF6pT5z/hvGcSnp0Bi0aLs2pjamq0FLEzm2cJhRRMGLKERSKWYWykgRFTWpUn/lzs/8DefHgP2pAAA7EZca9V07nS+HaTOwI44qSFZcwYzLBEkVw8gQlZMIqIDCaCgFSivabP6kvjpcs34U7Ho39zP4j+14txe0Njed7ftNb9yzgzBaUPQgJot+ShF9QxXGuoruJcJwKLnDpt/fvFj/8M4v7/2h9rvaT50t8wrg7xf/oX5E+Ty6YchLqaxwwihJp2MHI2V9QZ3V0tGCpEWCflW41W9E+52aV29umNf6Vftypyqu02rt+fYTATyQlsthyFGlJMWEaSUpZgVByiIRuub41thTHMv2255J02pbXWDPP8CnBYCPqkZ+MP97zcfMwo+NR3qkh9K/APaiStzxb8cJAAAAAElFTkSuQmCC) 9 8, auto;}
+        83.333333333333%,99.9% {cursor:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFX0lEQVRYhe2WS2xcVx3Gf/fc99w7T8/Ynhk7CcHFqKFJakLSikoUFJVWCKlqd0hIiBViC6gLJCR2sC0LFghKIyGVh8SqSC19sUhapaFN3DaJM65fE9sznhl73vd9L4sKiUUnwRGsmm99zv/76ZO+/zlwX/f1WZd02AsWuYzNkQWJY18YcGRhhKIeKwZey/vwsuPcvBqHzfb/BaDIVOGUce7xpx//3nNHH/3yWeuBeaSSSixBCth24I0PRrx44SfPjTf+egG30fifAXyJxdM/n/vZb09969El++QMezrsaTINIVAUFVOAdRzaAm604NVLW7z9y/OLuLVbd5st3+3AKbGw9IvCj/705PmnTpTK89hjlR2nTdNzaLk+vaFP68AkyUDDAcWC4myWg/Xq19rt998g2O/cM0BFy1Wef+CHLz+2uLSQms9CLEOgke5afOhs0hjHdIYhvZ6NWhbs+TCOoXmrhS6LmdtyoRq23nuVwHEneYg7ATxVefj7s/P2glgIGSsNvGiX0O1gS3C0qTPe3afR6CHMkHoP+kHEbqdL69oyg7iJUbSeYW7pyXtKYFakZp/t539q7rTn/dGIwHcQJRlNFzhegO1kuHawTc1JMMt5epbHSBqy8dYlhlGHnj6iq7n4RtJlu/YPAtc7FMBpI/vE16dnfmzrCYHbxR91aa3VGNYbaFUdO5ujX+tx2YspfbXELgesX3wHV3TpmUO62oiRFRJp0RK99t9oNbYOBfBEJv+DBVM6J8UjVNNDGC6pdEIkunTXboFwSIcZOoUytbkxH924yDDVop9zOLB8hqZDJCLkz88Qx9Eey1df/zQfZRLAQyZnFNVDVhJi4REyJlAc0uUyQvbY33mRwrFjXP72N3nv/StEiwWC0ZBY14jTWXL5OWw7g+M5NBfnz0zymQgw8IYiMgNckZA/c47ZE4vYpTyqIfCiLtF+m9GJPsezv2FnXidRzxKFZSTPRBYmaiwTBg5J4iMJN5UcFuB6HG08cvL4I7MPnUQ1ZcKUy1DaIo5dNmtvsW3sUDCP8vb6NqtDn8oXR5j2KUjyqFKWxFdQVRNdJOjrK+1JPZxYw5oqPsg/WCYy+vj6AbHZJjD3effSS9TGtwmmQZ7OUSkViF24ffkS9Rt/IU5qCKWFZg5QzSGWHSAtryxP8pmYwMcD553YHProgSanVZKUx8ryu7QVH2UOkqJGaJuc+VyFv9/aQSgwbjap7f8RLZ1juvwwujyNSKy+c3PzzUk+E1vgBHFH1aJvPHZ2al7PJjS7W6xubyBXIcyDMVdEqxQINY1tyaU5GIEB6BAJn3HUJpK79C+svulf6TwPfOoeuNMm7L90cfsFIxdD2qe+u4ZSAZGFoQyBpaJaBoqhc/70CYxZBfKg5BW0ooFdzGDlbNd5pfEHoH/oBAAcP9547Z+N6neeMU/u9DrE2YQ4BUMjwapOUaiWCXQDYehkqzOs91vIKQU7Y5MuZdn77ubvg03314BzTwCAY5rJ7mp9ZGenY80oCFPKqWqUN1CKabKZIgiTEBVVTZEtThEkSRj32Rv8rv+ad9P7VXwQ1u5kcNfnuDeI27ebUb07CN1QlhW7qtqBpYrQ1kUpOyPJksl4TByMhCcdqP3e687K3p/3X+m9PHghrLtXgPBO8ye24D/kGkZ4dbNOv++FH9e2kq9YR6TjMw9Gs+713WlFbhsDh/7Kqr+6VXc2Gmvda27DvRLG7nVg4jP8bx3mT6hZ0+SyGbWipaS5VF4vGpJWkBTJCAL63U60NnbixrgX7Izb4+5/Y35YAPikNcrUFFoUoUQRIpWyFNcd+b0ePp/EHQLxIefe12dY/wKDVnCDMBY2WgAAAABJRU5ErkJggg==) 9 8, auto;}
+    }
+
+    .you-better-not-do-it {
+        animation:rwdcur83282 0.4s linear infinite forwards;
+    }
+
+    input[type="text"], textarea {
+        cursor: url("assets/cursors/Caret.cur");
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+
+<body>
+<div id="notifications" aria-live="polite" aria-atomic="false"></div>
+
+  <header>
+    <ul class="left">
+      <li class="apple">
+        <i class="fa fa-apple"></i>
+        <div class="submenu">
+          <ul>
+            <li>About This Mac</li>
+            <li>Software Update...</li>
+            <li>Mac OS X Software...</li>
+            <li class="spacer"></li>
+            <li>System Preferences...</li>
+            <li class="hasSubMenu">Dock</li>
+            <li class="spacer"></li>
+            <li class="hasSubMenu">Recent Items</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⌥⌘⎋">Force Quit...</li>
+            <li class="spacer"></li>
+            <li>Sleep</li>
+            <li>Restart...</li>
+            <li class="you-better-not-do-it">Shut Down...</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⇧⌘Q">Log Out <span id="userparam">GDSlash</span>...</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>
+        <strong>Finder</strong>
+        <div class="submenu">
+          <ul>
+            <li>About Finder</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⌘,">Preferences...</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⇧⌘⌫">Empty Trash...</li>
+            <li>Secure Empty Trash...</li>
+            <li class="spacer"></li>
+            <li class="hasSubMenu">Services</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⌘H">Hide Finder</li>
+            <li class="shortcut" shortcut="⌥⌘H">Hide Others</li>
+            <li class="noChoice">Show All</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>File
+        <div class="submenu">
+          <ul>
+            <li class="shortcut" shortcut="⌘N">New Finder Window</li>
+            <li class="shortcut" shortcut="⇧⌘N">New Folder</li>
+            <li class="shortcut noChoice" shortcut="⇧⌘N">New Folder With Selection</li>
+            <li class="shortcut" shortcut="⌥⌘N">New Smart Folder</li>
+            <li>New Burn Folder</li>
+            <li class="shortcut noChoice" shortcut="⌘O">Open</li>
+            <li class="hasSubMenu noChoice">Open With</li>
+            <li class="shortcut noChoice" shortcut="⌘P">Print</li>
+            <li class="shortcut noChoice" shortcut="⌘W">Close Window</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⌘I">Get Info</li>
+            <li class="spacer"></li>
+            <li class="noChoice">Compress</li>
+            <li class="spacer"></li>
+            <li class="shortcut noChoice" shortcut="⌘D">Duplicate</li>
+            <li class="shortcut noChoice" shortcut="⌘L">Make Alias</li>
+            <li class="shortcut noChoice" shortcut="⌘Y">Quick Look</li>
+            <li class="shortcut noChoice" shortcut="⌘R">Show Original</li>
+            <li class="shortcut noChoice" shortcut="⇧⌘P">Add to Dock</li>
+            <li class="spacer"></li>
+            <li class="shortcut noChoice" shortcut="⌘⌫">Move to Trash</li>
+            <li class="shortcut noChoice" shortcut="⌘E">Eject</li>
+            <li>Burn "Desktop" to Disc...</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⌘F">Find</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>Edit
+        <div class="submenu">
+          <ul>
+            <li class="noChoice shortcut" shortcut="⌘Z">Undo</li>
+            <li class="noChoice shortcut" shortcut="⇧⌘Z">Redo</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⌘X">Cut</li>
+            <li class="shortcut" shortcut="⌘C">Copy</li>
+            <li class="shortcut" shortcut="⌘V">Paste</li>
+            <li class="shortcut" shortcut="⌘A">Select All</li>
+            <li class="spacer"></li>
+            <li>Show Clipboard</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="fn fn">Start Dictation</li>
+            <li>Special Characters...</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>View
+        <div class="submenu">
+          <ul>
+            <li class="noChoice shortcut" shortcut="⌘1">as Icons</li>
+            <li class="noChoice shortcut" shortcut="⌘2">as List</li>
+            <li class="noChoice shortcut" shortcut="⌘3">as Columns</li>
+            <li class="noChoice shortcut" shortcut="⌘4">as Cover Flow</li>
+            <li class="spacer"></li>
+            <li class="noChoice">Clean Up Selection</li>
+            <li class="hasSubMenu">Clean Up By</li>
+            <li class="hasSubMenu">Sort By</li>
+            <li class="spacer"></li>
+            <li class="noChoice">Hide Path Bar</li>
+            <li class="noChoice shortcut" shortcut="⌘/">Hide Status Bar</li>
+            <li class="noChoice shortcut" shortcut="⌥⌘S">Hide Sidebar</li>
+            <li class="spacer"></li>
+            <li class="noChoice shortcut" shortcut="⌥⌘T">Toolbar</li>
+            <li class="noChoice">Customize Toolbar...</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⌘J">Show View Options</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>Go
+        <div class="submenu">
+          <ul>
+            <li class="shortcut noChoice" shortcut="⌘[">Back</li>
+            <li class="shortcut noChoice" shortcut="⌘]">Forward</li>
+            <li class="shortcut" shortcut="⌘↑">Enclosing Folder</li>
+            <li class="spacer"></li>
+            <li class="hasSubMenu">Recent Folders</li>
+            <li class="spacer"></li>
+            <li class="shortcut" shortcut="⇧⌘G">Go to Folder...</li>
+            <li class="shortcut" shortcut="⌘K">Connect to Server...</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>Window
+        <div class="submenu">
+          <ul>
+            <li class="shortcut noChoice" shortcut="⌘M">Minimize</li>
+            <li class="noChoice">Zoom</li>
+            <li class="shortcut noChoice" shortcut="⌘`">Cycle Through Windows</li>
+            <li class="spacer"></li>
+            <li class="noChoice">Bring All to Front</li>
+          </ul>
+        </div>
+      </li>
+
+      <li>Help
+        <div class="submenu">
+          <ul>
+            <li class="search">Search <input id="search" type="text"></li>
+            <li>Help Center</li>
+          </ul>
+        </div>
+      </li>
+    </ul>
+
+    <ul class="right">
+      <li id="volume-icon-li">
+        <i class="fa fa-volume-off" id="volume-icon"></i>
+        <div class="submenu">
+          <ul class="volume">
+            <li class="volume">
+              <div><input type="range" min="0" max="100" value="0" id="volume"></div>
+            </li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <span id="clock"></span>
+        <div class="submenu">
+          <ul>
+            <li id="date" class="noChoice"></li>
+            <li class="spacer"></li>
+            <li>View as Analog</li>
+            <li>View as Digital</li>
+            <li class="spacer"></li>
+            <li>Open Date &amp; Time Preferences...</li>
+          </ul>
+        </div>
+      </li>
+      <li><span id="userparam">GDSlash</span>
+        <div class="submenu">
+          <ul><li><a href="https://scratch.mit.edu/users/GDSlash" target="_blank" rel="noopener">Scratch</a></li></ul>
+          <ul><li><a href="https://github.com/GDSlash" target="_blank" rel="noopener">GitHub</a></li></ul>
+        </div>
+      </li>
+      <li><i class="fa fa-search"></i></li>
+      <li><i class="fa fa-bars"></i></li>
+    </ul>
+  </header>
+
+  <div id="Desktop">
+    <span class="icon" id="icon1" data-title="Macintosh HD"><img src="assets/img/files/Disk.png" alt=""></span>
+    <span class="icon" data-title="OS Original"><img src="assets/img/files/Disk.png" alt=""></span>
+    <span class="icon" data-title="Music"><img src="assets/img/apps/Music.png" alt=""></span>
+    <span class="icon" data-title="Minecraft" id="Minecraft_ico"><img src="assets/img/apps/Minecraft.png" alt=""></span>
+  </div>
+
+  <div id="app" style="height: 100vh"></div>
+
+  <footer>
+    <ul>
+      <li data-title="Finder"><img src="assets/img/apps/Finder.png" alt="Finder"></li>
+      <li data-title="Launchpad"><img src="assets/misc/Launchpad.png" alt="Launchpad"></li>
+      <li data-title="Web Browser"><img src="assets/img/apps/Web Browser.png" alt="Web Browser"></li>
+      <li data-title="QuickTime"><img src="assets/img/apps/QuickTime.png" alt="QuickTime"></li>
+      <li data-title="Mail"><img src="assets/img/apps/Mail.png" alt="Mail"></li>
+      <li data-title="Console"><img src="assets/img/apps/Console.png" alt="Console"></li>
+      <li data-title="Chess"><img src="assets/img/apps/Chess.png" alt="Chess"></li>
+      <li data-title="System Preferences"><img src="assets/img/apps/System Preferences.png" alt="System Preferences"></li>
+      <li data-title="Trash"><img src="assets/img/files/Bin (empty).png" alt="Trash"></li>
+    </ul>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const userfromparam = params.get('user')?.trim() || 'GDSlash';
+    document.getElementById('userparam').textContent = userfromparam;
+
+    function updateClock() {
+        const now = new Date();
+        const shortDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const longDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+        ];
+
+        let hours = now.getHours();
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+        const timeOfDay = hours < 12 ? "AM" : "PM";
+
+        hours = hours % 12 || 12;
+
+        $("#clock").text(`${shortDays[now.getDay()]} ${hours}:${minutes} ${timeOfDay}`);
+        $("#date").text(
+        `${longDays[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`
+        );
+    }
+
+    $(function () {
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        $("#Desktop span").on("click", function (event) {
+        event.stopPropagation();
+
+        if (!event.shiftKey) {
+            $("#Desktop .focus").removeClass("focus");
+        }
+
+        $(this).addClass("focus");
+        });
+
+        $(document).on("click", function () {
+        $("#Desktop .focus").removeClass("focus");
+        $("header .selected").removeClass("selected");
+        $(".submenu.visible").removeClass("visible");
+        });
+
+        $("header ul li").on("click", function (event) {
+        event.stopPropagation();
+
+        $(".submenu.visible").removeClass("visible");
+        $("header .selected").removeClass("selected");
+
+        const submenu = $(this).children(".submenu");
+        if (submenu.length) {
+            submenu.addClass("visible");
+        }
+
+        $(this).addClass("selected");
+        });
+
+        $(".submenu").on("click", function (event) {
+        event.stopPropagation();
+        });
+
+        $("footer img").on("click", function () {
+        $(this).removeClass("jump");
+        void this.offsetWidth;
+        $(this).addClass("jump");
+        });
+
+        $("#volume").on("input change", function () {
+        const value = Number(this.value);
+        const icon = $("#volume-icon");
+
+        icon.removeClass("fa-volume-off fa-volume-down fa-volume-up");
+
+        if (value < 10) {
+            icon.addClass("fa-volume-off");
+        } else if (value < 66) {
+            icon.addClass("fa-volume-down");
+        } else {
+            icon.addClass("fa-volume-up");
+        }
+        });
+    });
+    function notify(title, content, duration = 4000) {
+      const container = document.getElementById("notifications");
+      if (!container) return;
+
+      const card = document.createElement("div");
+      card.className = "notification";
+
+      const heading = document.createElement("div");
+      heading.className = "notification__title";
+      heading.textContent = title;
+
+      const message = document.createElement("div");
+      message.className = "notification__content";
+      message.textContent = content;
+
+      card.append(heading, message);
+      container.prepend(card); // Newest notification appears at the top.
+
+      let removed = false;
+      function dismiss() {
+        if (removed) return;
+        removed = true;
+        card.classList.add("is-leaving");
+        card.addEventListener("animationend", () => card.remove(), { once: true });
+      }
+
+      const timer = setTimeout(dismiss, duration);
+      card.addEventListener("click", () => {
+        clearTimeout(timer);
+        dismiss();
+      });
+    }
+
+    // Example:
+    notify("Welcome to AeroOS", "Your new system is ready.");
+  </script>
+  <script type="module">
+    import Webamp from "https://unpkg.com/webamp@^2";
+    const webamp = new Webamp({
+      initialSkin: {
+        url: "assets/misc/Webamp Skin.wsz",
+      },
+    });
+
+    webamp.renderWhenReady(document.getElementById("app"));
+  </script>
+</body>
+</html>
