@@ -1,112 +1,142 @@
 <div align="center">
-  <img src="assets/misc/Logo.png" alt="aeroOS Logo" width="120" />
-  <h1>aeroOS</h1>
-  <p><strong>A crisp, translucent, aqua-inspired operating system built for fluid performance.</strong></p>
+  <img src="assets/misc/Logo.png" alt="aeroOS logo" width="112">
+
+  # aeroOS
+
+  **A browser-based desktop inspired by the classic Aqua-era interface.**
+
+  A small web desktop experiment with glossy windows, a Dock, Launchpad, and a collection of app entries — built with HTML, CSS, and JavaScript.
 
   <p>
-    <a href="#-features">Features</a> •
-    <a href="#-screenshots">Screenshots</a> •
-    <a href="#-getting-started">Getting Started</a> •
-    <a href="#-project-structure">Architecture</a> •
-    <a href="#-contributing">Contributing</a> •
-    <a href="#-license">License</a>
+    <a href="https://github.com/GDSlash/AeroOS-Home"><img src="https://img.shields.io/badge/status-in%20development-blue" alt="Project status: in development"></a>
+    <a href="https://github.com/GDSlash/AeroOS-Home/commits/main"><img src="https://img.shields.io/github/last-commit/GDSlash/AeroOS-Home" alt="Last commit"></a>
+    <a href="https://github.com/GDSlash/AeroOS-Home"><img src="https://img.shields.io/github/repo-size/GDSlash/AeroOS-Home" alt="Repository size"></a>
+    <img src="https://img.shields.io/badge/platform-web-lightgrey" alt="Platform: web">
   </p>
 
-  <!-- Badges -->
-  <p>
-    <img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build Status" />
-    <img src="https://img.shields.io/badge/version-1.0-blue" alt="Version" />
-    <img src="https://img.shields.io/badge/CC_BY--NC--ND_4.0-orange" alt="License" />
-  </p>
+  [Open the repository](https://github.com/GDSlash/AeroOS-Home) · [Report a bug](https://github.com/GDSlash/AeroOS-Home/issues)
 </div>
 
-# 💧 aeroOS
-
-> A lightweight, Aqua-inspired web operating system built 100% with vanilla HTML, CSS, and JavaScript. No frameworks, no build tools, just pure nostalgia in a single browser window.
-
-![License](https://img.shields.io/badge/CC_BY--NC--ND_4.0-blue)
-![HTML5](https://img.shields.io/badge/100%25-HTML5-red)
-![Dependencies](https://img.shields.io/badge/works_on-any_modern_browser-yellow)
-
 ---
 
-## ✨ Features
+## About
 
-* **Aqua Aesthetic:** Glossy buttons, translucent glass panels, pinstripes, and smooth drop shadows inspired by early-2000s UI design.
-* **Window Management:** Fully draggable, resizable, minimizable, and maximizable application windows with dynamic z-index focus.
-* **Interactive Dock & Menu Bar:** Classic top system bar with live clock and a responsive bottom dock with hover magnification.
-* **Zero Dependencies:** Runs entirely on native web standards—no `npm install`, bundlers, or external libraries required.
-* **Built-in Apps:**
-  * 📝 **Pages:** Simple text editor for all purposes.
-  * 🧮 **Calculator:** Functional desktop calculator with glossy tactile keys.
-  * 🌐 **Web Browser / Finder:** Explore local files or embedded web views.
-  * ⚙️ **System Preferences:** Customize wallpapers, accent colors, and dock behavior.
-  *(Add or remove apps from this list to match your build!)*
+**aeroOS** is a desktop-style environment that runs in a web browser. Its visual direction takes inspiration from the glossy, translucent Aqua interfaces of the early 2000s, while using its own name, assets, and implementation.
 
----
+This is a front-end project, not a real operating system or a virtual machine. It does not boot a kernel, manage hardware, or provide the security boundaries of a conventional OS.
 
-## 🖼 Screenshots
+## What is implemented
 
-![Screenshot](assets/screenshot1)
+- **Desktop shell** — wallpaper, desktop icons, a menu bar, date and clock display, and a bottom Dock.
+- **Application windows** — open apps in separate windows, focus windows, drag title bars, minimize, maximize, and close.
+- **Launchpad** — a full-screen app launcher with app icons and search.
+- **Notifications** — simple in-page notifications.
+- **Audio player** — Webamp is embedded in the desktop with the bundled skin at `assets/misc/Webamp Skin.wsz`.
+- **QuickTime-style player** — the QuickTime app page has local media opening, playback controls, seeking, volume, drag-and-drop, and fullscreen support, subject to browser media support.
+- **External app embeds** — Music, Minecraft, Web Browser, and Chess point to hosted web apps in iframes.
 
----
+### App status
 
-## 🚀 Getting Started
+The Launchpad currently contains 38 app entries. They are not all complete applications:
 
-Because **aeroOS** is 100% pure HTML, running it takes seconds:
+| Type | Current behavior |
+|---|---|
+| QuickTime | A working browser-based media-player interface for supported local media |
+| Music | Loads [gdsmusic.vercel.app](https://gdsmusic.vercel.app) |
+| Minecraft | Loads [Eaglercraft 1.8 WASM](https://eaglercraft-1-8-wasm.vercel.app) |
+| Web Browser | Loads [Klar Browser](https://klarbrowser-48hl4gyks-slash-studios.vercel.app) |
+| Chess | Loads [chess.vercel.app](https://chess.vercel.app) |
+| Most other entries | Starter/placeholder pages that still need their app functionality implemented |
 
-1. **Clone the repository:**
+The desktop also contains a Webamp player instance. The Music app entry and the desktop's Webamp player are separate features.
+
+## Getting started
+
+There is no build step or package installation required. The project is made of static web files, but running it through a local HTTP server is recommended.
+
+1. Clone the repository:
+
    ```bash
-   git clone https://github.com
+   git clone https://github.com/GDSlash/AeroOS-Home.git
+   cd AeroOS-Home
    ```
-2. **Launch the OS:**
-   * Simply double-click `index.html` to open it in any modern web browser.
-   * *(Optional)* Serve it locally using Python or VS Code Live Server:
-     ```bash
-     python3 -m http.server 8000
-     ```
-     Then visit `http://localhost:8000`.
 
----
+2. Start a local server:
 
-## 📂 Project Structure
+   ```bash
+   python3 -m http.server 8000
+   ```
 
-If your project is organized into separate files, update this tree to match your setup (or simplify it if everything lives inside a single `index.html` file):
+3. Open [http://localhost:8000](http://localhost:8000) in your browser.
+
+The root `index.html` is the login screen. The desktop page is `desktop.html`; you can open [http://localhost:8000/desktop.html](http://localhost:8000/desktop.html) directly while developing.
+
+The login screen currently uses account data stored in the page's client-side source. It is a visual/demo login flow, **not secure authentication**. Do not use it to protect private information.
+
+## Project layout
 
 ```text
-aeroOS/
-├── index.html          # Main OS markup, styles, and logic
+AeroOS-Home/
+├── index.html                 # Login / user-selection screen
+├── desktop.html               # Main desktop shell and window manager
+├── applications/              # Individual app pages loaded in iframes
+│   ├── QuickTime.html         # QuickTime-style media player
+│   └── ...                    # Other app pages / placeholders
 ├── assets/
-│   ├── wallpapers/     # Aqua & classic desktop backgrounds
-│   └── icons/          # Glossy app and system icons
-└── README.md           # Project documentation
+│   ├── cursors/               # Custom cursor files
+│   ├── img/
+│   │   ├── apps/              # Application icons
+│   │   ├── avatars/           # Login avatars
+│   │   ├── files/             # File and disk icons
+│   │   ├── settings/          # Settings icons
+│   │   └── wallpaper/         # Desktop wallpaper
+│   ├── misc/                  # Logo, window controls, Launchpad, Webamp skin
+│   └── sounds/                # UI audio assets
+└── README.md
 ```
 
----
+## How the app windows work
 
-## 🎨 Customization
+The desktop creates a window when an app is launched. Each window contains an iframe that fills its content area.
 
-* **Wallpapers:** Drop new images into `assets/wallpapers/` and register them in the System Preferences app.
-* **Adding New Apps:** Duplicate the base window template in `index.html`, assign a unique window ID, and link a new icon in the dock.
+- Local apps load from `applications/<App Name>.html`.
+- Music, Minecraft, Web Browser, and Chess load their configured external URLs instead.
+- Window controls are image assets stored in `assets/misc/`.
 
----
+Because external apps are embedded from other websites, they must allow iframe embedding. A remote service's own browser restrictions, sign-in requirements, or availability can affect whether it works inside aeroOS.
 
-## 🗺️ Roadmap
+## Dependencies and browser requirements
 
-- [x] Core window dragging & focus system
-- [x] Aqua glassmorphism & button styling
-- [ ] LocalStorage state saving (remember open windows & settings)
-- [ ] Sound effects (classic UI clicks and startup chime)
-- [ ] Mobile touch support
+- A modern browser with support for current HTML, CSS, and JavaScript features.
+- Internet access for the external app embeds and remotely loaded libraries.
+- jQuery is loaded from the jQuery CDN.
+- Webamp is loaded from the unpkg CDN.
 
----
+The desktop is not fully self-contained or guaranteed to work offline: remote dependencies and hosted apps require a network connection. Local assets and app pages are served from this repository.
 
-## 🤝 Contributing
+## Development notes
 
-Contributions, issues, and feature requests are welcome! Feel free to fork the repo and submit a pull request if you want to add new mini-apps or polish the Aqua CSS effects.
+- App pages belong in `applications/` and are loaded in iframes by the desktop.
+- Keep app page paths and names in sync with the app list and icon mapping in `desktop.html`.
+- Use the existing `assets/misc/` window-control images when working on the desktop window chrome.
+- The project is still under development; expect incomplete apps and rough edges.
 
----
+## Roadmap
 
-## 📄 License
+These are development directions, not promises of completed functionality:
 
-Distributed under the MIT License. See `LICENSE` for more information.
+- [ ] Turn the placeholder app pages into useful applications.
+- [ ] Improve persistence for desktop preferences and app state.
+- [ ] Improve touch and small-screen interaction.
+- [ ] Refine accessibility, keyboard navigation, and window behavior.
+- [ ] Add project screenshots once representative UI captures are available.
+
+## Contributing
+
+Suggestions, bug reports, and pull requests are welcome. For larger changes, opening an issue first is a good way to discuss the approach.
+
+When reporting a bug, include your browser, operating system, steps to reproduce it, and any console errors that appear.
+
+## License
+
+There is currently **no `LICENSE` file in this repository**. Until a license is added, do not assume the project is MIT-licensed or that the source and assets are available for unrestricted reuse.
