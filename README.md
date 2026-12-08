@@ -17,6 +17,14 @@
   [Open the repository](https://github.com/GDSlash/AeroOS-Home) · [Report a bug](https://github.com/GDSlash/AeroOS-Home/issues)
 </div>
 
+<a href="https://www.star-history.com/?repos=gdslash%2Faeroos-home&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=gdslash/aeroos-home&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=gdslash/aeroos-home&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=gdslash/aeroos-home&type=date&legend=top-left" />
+ </picture>
+</a>
+
 ---
 
 ## About
