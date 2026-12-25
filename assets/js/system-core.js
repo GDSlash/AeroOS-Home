@@ -103,7 +103,6 @@
       associations: { ...associations },
       open(file) { emit('open-file', { file, app: api.files.appFor(file) }); }
     },
-    async clipboard: undefined
   };
   api.clipboard = {
     async write(text) {
