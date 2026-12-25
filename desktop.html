@@ -1034,6 +1034,7 @@ function setClockMode(mode){const el=document.getElementById('clock');if(!el)ret
 const clockTick=()=>{const el=document.getElementById('clock');if(el?.classList.contains('analog')){const d=new Date();el.style.setProperty('--clock-hour',((d.getHours()%12)+d.getMinutes()/60)*30+'deg');el.style.setProperty('--clock-minute',d.getMinutes()*6+'deg');el.title=d.toLocaleTimeString()}};
 setInterval(clockTick,1000);
 document.getElementById('clock')?.addEventListener('dblclick',()=>run('preferences','Date & Time Preferences'));
+document.getElementById('search')?.addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.trim();if(!q)return;document.querySelectorAll('.submenu.visible').forEach(x=>x.classList.remove('visible'));const trigger=document.getElementById('spotlight-trigger');trigger?.click();const input=document.getElementById('spotlight-input');if(input){input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}))}}});
 document.getElementById('volume')?.addEventListener('input',e=>{const value=Number(e.target.value)/100;document.querySelectorAll('audio,video').forEach(m=>{try{m.volume=value}catch{}});(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>{try{w.querySelector('iframe').contentDocument.querySelectorAll('audio,video').forEach(m=>{m.volume=value})}catch{}})});
 window.addEventListener('aeroos:notify',e=>notify(e.detail?.title||'aeroOS',e.detail?.message||'',e.detail?.duration||4000));
 document.addEventListener('keydown',e=>{
