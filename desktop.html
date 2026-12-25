@@ -972,10 +972,11 @@ async function renderDesktopFiles(){
    img.onerror=()=>{img.onerror=null;img.src='assets/img/files/Generic.png'};
    el.append(img);
    el.addEventListener('click',e=>{e.stopPropagation();desktop.querySelectorAll('.focus').forEach(x=>x.classList.remove('focus'));el.classList.add('focus')});
-   el.addEventListener('dblclick',e=>{e.preventDefault();openDesktopItem(item)});
-   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDesktopItem(item)}});
-   let lastTap=0;
-   el.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<380){e.preventDefault();openDesktopItem(item);lastTap=0}else lastTap=now},{passive:false});
+   let lastTap=0,lastOpened=0;
+   const openOnce=()=>{const now=Date.now();if(now-lastOpened<450)return;lastOpened=now;openDesktopItem(item)};
+   el.addEventListener('dblclick',e=>{e.preventDefault();openOnce()});
+   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openOnce()}});
+   el.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<380){e.preventDefault();openOnce();lastTap=0}else lastTap=now},{passive:false});
    fragment.append(el);
   });
   desktop.replaceChildren(fragment);
