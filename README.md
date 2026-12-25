@@ -35,28 +35,36 @@ This is a front-end project, not a real operating system or a virtual machine. I
 
 ## What is implemented
 
-- **Desktop shell** — wallpaper, desktop icons, a menu bar, date and clock display, and a bottom Dock.
-- **Application windows** — open apps in separate windows, focus windows, drag title bars, minimize, maximize, and close.
-- **Launchpad** — a full-screen app launcher with app icons and search.
-- **Notifications** — simple in-page notifications.
-- **Audio player** — Webamp is embedded in the desktop with the bundled skin at `assets/misc/Webamp Skin.wsz`.
-- **QuickTime-style player** — the QuickTime app page has local media opening, playback controls, seeking, volume, drag-and-drop, and fullscreen support, subject to browser media support.
-- **External app embeds** — Music, Minecraft, Web Browser, and Chess point to hosted web apps in iframes.
+- **Desktop shell** — wallpaper, desktop shortcuts, Aqua menu bar, clock, Dock, Launchpad, Spotlight, and Notification Center.
+- **Functional menu bar** — About, app launching, Finder commands, file opening, clipboard actions, window controls, recent apps, sleep, logout, restart, and shutdown. Some menu items are explicitly marked or reported as unavailable.
+- **Application windows** — focus management, dragging, maximize/restore, minimize, close, multiple Finder windows, and recovery of the next active window after closing or minimizing.
+- **Shared system services** — a common API in `assets/js/system-core.js` for local profiles, profile-scoped storage, preferences, recent apps, notifications, clipboard access, file picking, and file-type associations.
+- **User profiles** — local profiles can be created, switched, and deleted. App data, preferences, and Finder storage are separated by profile in this browser.
+- **File integration** — Finder stores files in IndexedDB; common file types open in Preview, Code, or QuickTime. Finder uploads and the Preview/QuickTime open dialogs use the shared file picker.
+- **Audio controls** — the menu-bar slider updates accessible audio/video elements in aeroOS windows. Browser and device volume still controls the actual output level for the whole computer.
+- **Notifications** — toast notifications and a session-based Notification Center.
+- **Media** — QuickTime-style local media playback and the desktop Webamp player with a bundled skin.
+- **Built-in apps** — 17 apps currently have functional browser-based implementations: Console, System Preferences, App Store, Calculator, Calendar, Camera, Font Book, Dictionary, Contacts, Maps, Notes, Pages, Photo Booth, Pixelmator, Preview, System Monitor, and Weather.
+- **External app embeds** — Music, Minecraft, Web Browser, and Chess load hosted web apps in iframes, subject to those sites allowing embedding.
 
-### App status
+### Application status
 
-The Launchpad currently contains 38 app entries. They are not all complete applications:
+The Launchpad contains 38 app entries. An entry does not necessarily mean the app is complete:
 
-| Type | Current behavior |
+| Status | Applications |
 |---|---|
-| QuickTime | A working browser-based media-player interface for supported local media |
-| Music | Loads [gdsmusic.vercel.app](https://gdsmusic.vercel.app) |
-| Minecraft | Loads [Eaglercraft 1.8 WASM](https://eaglercraft-1-8-wasm.vercel.app) |
-| Web Browser | Loads [Klar Browser](https://klarbrowser-48hl4gyks-slash-studios.vercel.app) |
-| Chess | Loads [chess.vercel.app](https://chess.vercel.app) |
-| Most other entries | Starter/placeholder pages that still need their app functionality implemented |
+| Functional browser implementations | App Store, Calculator, Calendar, Camera, Console, Contacts, Dictionary, Font Book, Maps, Notes, Pages, Photo Booth, Pixelmator, Preview, System Monitor, System Preferences, Weather |
+| Dedicated media player | QuickTime |
+| External web apps | Chess, Minecraft, Music, Web Browser |
+| Further implementation needed | Assistant, Books, Charts, Code, Disk Utility, Game Center, GarageBand, Grapher, Internet Chat, Keynote, Mail, Movie Maker, Screencast, Time Machine, XProtect |
 
-The desktop also contains a Webamp player instance. The Music app entry and the desktop's Webamp player are separate features.
+### System and security boundaries
+
+aeroOS is a browser-based desktop simulation, not a native operating system or virtual machine. It cannot boot a kernel, manage hardware, or provide native process isolation.
+
+Local profiles and passwords are **not secure authentication**. Profile data is stored in browser storage on the current device and can be inspected or changed by someone with access to that browser. Do not store sensitive information in aeroOS. Browser clipboard, camera, media, and file access remain subject to browser permissions and security restrictions.
+
+The menu-bar volume control can adjust media elements that the browser exposes to aeroOS; browsers do not provide websites with a universal system-volume control. External cross-origin app embeds cannot be controlled in the same way as built-in apps.
 
 ## Getting started
 
@@ -91,6 +99,11 @@ AeroOS-Home/
 │   ├── QuickTime.html         # QuickTime-style media player
 │   └── ...                    # Other app pages / placeholders
 ├── assets/
+│   ├── js/
+│   │   └── system-core.js        # Shared profiles, storage, files, clipboard, and events
+│   ├── apps/
+│   │   ├── app-suite.js          # Shared logic for functional built-in apps
+│   │   └── app-suite.css
 │   ├── cursors/               # Custom cursor files
 │   ├── img/
 │   │   ├── apps/              # Application icons
@@ -125,6 +138,8 @@ The desktop is not fully self-contained or guaranteed to work offline: remote de
 ## Development notes
 
 - App pages belong in `applications/` and are loaded in iframes by the desktop.
+- Shared system services belong in `assets/js/system-core.js`; use `window.AeroOS` from the desktop and `parent.AeroOS` from same-origin app iframes.
+- Use `AeroOS.storage` for profile-scoped app data, `AeroOS.pickFile()` for shared file selection, `AeroOS.files.open(file)` for file associations, and `AeroOS.subscribe()` for system events.
 - Keep app page paths and names in sync with the app list and icon mapping in `desktop.html`.
 - Use the existing `assets/misc/` window-control images when working on the desktop window chrome.
 - The project is still under development; expect incomplete apps and rough edges.
@@ -133,7 +148,10 @@ The desktop is not fully self-contained or guaranteed to work offline: remote de
 
 These are development directions, not promises of completed functionality:
 
-- [ ] Turn the placeholder app pages into useful applications.
+- [x] Add shared system services, local profiles, profile-scoped app data, shared file picking, and file associations.
+- [x] Connect the menu bar to desktop, Finder, clipboard, session, and window actions.
+- [ ] Add a true shared file/document format contract for every editor and media app.
+- [ ] Complete the remaining placeholder applications.
 - [ ] Improve persistence for desktop preferences and app state.
 - [ ] Improve touch and small-screen interaction.
 - [ ] Refine accessibility, keyboard navigation, and window behavior.
