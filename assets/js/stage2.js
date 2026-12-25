@@ -32,7 +32,7 @@ function restore(w){
  delete w.dataset.restoreBounds;
 }
 function maximize(w){if(w.classList.contains('is-maximized')||snapClasses.some(c=>w.classList.contains(c))){restore(w);return}saveBounds(w);w.classList.remove(...snapClasses);w.classList.add('is-maximized');w.style.left='0';w.style.top='0';w.style.width='100%';w.style.height='100%';w.style.transform='none';desk()?.focusWindow(w)}
-function zoneAt(x,y){const m=26,top=34,bottom=window.innerHeight-26;if(y<top)return 'max';if(x<m&&y<window.innerHeight*.55)return 'is-snapped-top-left';if(x>innerWidth-m&&y<window.innerHeight*.55)return 'is-snapped-top-right';if(x<m&&y>bottom)return 'is-snapped-bottom-left';if(x>innerWidth-m&&y>bottom)return 'is-snapped-bottom-right';if(x<m)return 'is-snapped-left';if(x>innerWidth-m)return 'is-snapped-right';return ''}
+function zoneAt(x,y){const m=26,top=34,bottom=window.innerHeight-26;if(x<m&&y<top)return 'is-snapped-top-left';if(x>innerWidth-m&&y<top)return 'is-snapped-top-right';if(x<m&&y>bottom)return 'is-snapped-bottom-left';if(x>innerWidth-m&&y>bottom)return 'is-snapped-bottom-right';if(y<top)return 'max';if(x<m)return 'is-snapped-left';if(x>innerWidth-m)return 'is-snapped-right';return ''}
 const preview=document.createElement('div');preview.id='aeroos-snap-preview';document.body.append(preview);
 function previewZone(zone){if(!zone){preview.style.display='none';return}const r=layer().getBoundingClientRect();let x=r.left,y=r.top,w=r.width,h=r.height;if(zone==='is-snapped-left')w/=2;else if(zone==='is-snapped-right'){x+=r.width/2;w/=2}else if(zone==='is-snapped-top-left'){w/=2;h/=2}else if(zone==='is-snapped-top-right'){x+=r.width/2;w/=2;h/=2}else if(zone==='is-snapped-bottom-left'){y+=r.height/2;w/=2;h/=2}else if(zone==='is-snapped-bottom-right'){x+=r.width/2;y+=r.height/2;w/=2;h/=2}preview.style.display='block';preview.style.left=x+'px';preview.style.top=y+'px';preview.style.width=w+'px';preview.style.height=h+'px'}
 function snap(w,zone){if(!zone)return;if(zone==='max'){maximize(w);tone(760);return}saveBounds(w);w.classList.remove('is-maximized',...snapClasses);w.classList.add(zone);w.style.transform='none';w.style.left=zone.includes('right')?'50%':'0';w.style.top=zone.includes('bottom')?'50%':'0';w.style.width='50%';w.style.height='50%';if(zone==='is-snapped-left'||zone==='is-snapped-right')w.style.height='100%';desk()?.focusWindow(w);tone(760)}
@@ -91,7 +91,7 @@ function init(){
  const originalMin=desk().minimizeWindow;desk().minimizeWindow=w=>{const out=originalMin(w);refreshDock();return out};
  const originalMax=desk().maximizeActive;desk().maximizeActive=()=>{const w=desk().getActiveWindow();if(w)maximize(w);refreshDock()};
  desk().showMissionControl=showMissionControl;window.AeroOSStage2={showMissionControl,toggleWidgets,refreshDock};
- const saved=api()?.preferences.get('widgets',true);widgets.hidden=saved===false;renderWidget();setInterval(renderWidget,30000);
+ const saved=api()?.preferences.get('widgets',true);widgets.hidden=saved===false;renderWidget();setInterval(renderWidget,30000);api()?.subscribe('preferences-changed',detail=>{if(detail.key==='widgets')widgets.hidden=!detail.value});
  document.addEventListener('keydown',e=>{
   if(e.key==='F3'||((e.ctrlKey||e.metaKey)&&e.key==='ArrowUp')){e.preventDefault();showMissionControl();return}
   if(e.key==='F4'){e.preventDefault();toggleWidgets();return}
