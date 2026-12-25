@@ -384,6 +384,11 @@
 
     function selectUser(user) {
         activeUser = user;
+        if (!user.password) {
+            window.AeroOS?.profiles.activate(user.username);
+            window.location.href = 'desktop.html?user=' + encodeURIComponent(user.username);
+            return;
+        }
         document.getElementById('user-list').style.display = 'none';
         document.getElementById('password-view').style.display = 'flex';
 
