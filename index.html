@@ -333,8 +333,11 @@
 ]
 </script>
 
+<script src="assets/js/system-core.js"></script>
 <script>
-    const userData = JSON.parse(
+    const builtInUsers = JSON.parse(document.getElementById('users-data').textContent);
+    const savedUsers = (window.AeroOS?.profiles.list() || []).filter(p => !builtInUsers.some(u => u.username === p.username)).map(p => ({ username:p.username, avatar:p.avatar, password:"" }));
+    const userData = [...builtInUsers, ...savedUsers];
         document.getElementById('users-data').textContent
     );
     let activeUser = null;
@@ -396,7 +399,13 @@
     }
 
     function handleOther() {
-        window.location.href = 'desktop.html';
+        const username = prompt('Enter a profile name:');
+        if (!username || !username.trim()) return;
+        try {
+            const profile = window.AeroOS.profiles.create(username.trim());
+            window.AeroOS.profiles.activate(profile.username);
+            window.location.href = 'desktop.html?user=' + encodeURIComponent(profile.username);
+        } catch (error) { alert(error.message); }
     }
 
     function goBack() {
@@ -410,8 +419,9 @@
         const container = document.getElementById('pwd-container');
         const errorMsg = document.getElementById('error-msg');
 
-        if (activeUser && inputVal === activeUser.password) {
-            window.location.href = 'desktop.html';
+        if (activeUser && (activeUser.password ? inputVal === activeUser.password : inputVal === '')) {
+            window.AeroOS?.profiles.activate(activeUser.username);
+            window.location.href = 'desktop.html?user=' + encodeURIComponent(activeUser.username);
         } else {
             container.classList.remove('shake');
             void container.offsetWidth;
