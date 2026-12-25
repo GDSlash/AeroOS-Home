@@ -891,7 +891,7 @@ window.addEventListener('aeroos:open-file',e=>{const detail=e.detail||{},file=de
 render()})();
 
 // Downloads stack and shared Finder/desktop IndexedDB folder.
-(()=>{const DB='aeroOS-files',STORE='entries',ROOT='root',downloadsButton=document.getElementById('dock-downloads'),fan=document.getElementById('downloads-fan');let fileDB=null;
+(()=>{const PROFILE=window.AeroOS?.profile?.id||'gdslash',DB=PROFILE==='gdslash'?'aeroOS-files':'aeroOS-files-'+PROFILE,STORE='entries',ROOT='root',downloadsButton=document.getElementById('dock-downloads'),fan=document.getElementById('downloads-fan');let fileDB=null;
 function openFilesDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'})}})}
 function getEntries(){return new Promise((resolve,reject)=>{if(!fileDB)return resolve([]);const req=fileDB.transaction(STORE).objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
 const iconFor=x=>/\\.(zip|7z|rar|tar|gz)$/i.test(x.name)?'Archive.png':'Generic.png';
@@ -911,7 +911,7 @@ const apps=["App Store","Assistant","Books","Calculator","Calendar","Camera","Ch
 const appDescriptions={"Finder":"Browse files and folders","System Preferences":"System settings","QuickTime":"Play audio and video","Web Browser":"Browse the web","Minecraft":"Play Minecraft","Music":"Music player","Chess":"Play chess"};
 let entries=[],matches=[],active=0,db=null,searchTimer=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('aeroOS-files',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('entries'))r.result.createObjectStore('entries',{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open((window.AeroOS?.profile?.id||'gdslash')==='gdslash'?'aeroOS-files':'aeroOS-files-'+window.AeroOS.profile.id,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('entries'))r.result.createObjectStore('entries',{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function loadFiles(){try{db=db||await openDB();entries=await new Promise((resolve,reject)=>{const r=db.transaction('entries').objectStore('entries').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}catch(e){entries=[]}}
 function openFinderItem(id){const url='applications/Finder.html?open='+encodeURIComponent(id);let w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(w){w.classList.remove('is-minimized');w.querySelector('iframe').src=url;w.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));}else{window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:'Finder'}}));setTimeout(()=>{w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(w)w.querySelector('iframe').src=url},80)}close()}
 function openMatch(item){if(item.type==='app'){window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:item.name}}));close();return}openFinderItem(item.id)}
