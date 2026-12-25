@@ -186,3 +186,8 @@ There is currently **no `LICENSE` file in this repository**. Until a license is 
 ## Install and offline use
 
 aeroOS includes a web app manifest and a service worker for install metadata and offline caching of the desktop shell and core applications. Open the site over HTTPS and use your browser's install/add-to-home-screen command. The first visit must complete online so the shell can be cached. External services and embedded apps still require an internet connection.
+
+
+## Current milestone
+
+The desktop foundation and visual-overhaul milestones are in place. The application-ecosystem pass now includes persistent Pixelmator canvas and Pages Markdown files, plus a local-draft Mail workflow. The complete-experience pass adds a first-run welcome assistant, keyboard-shortcut help, basic error notifications, and an installable/offline-capable web shell. Browser storage remains local to the current browser profile; it is not a secure account or cloud sync service.
