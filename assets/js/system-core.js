@@ -29,8 +29,8 @@
   }
   const associations = {
     jpg:'Preview',jpeg:'Preview',png:'Preview',gif:'Preview',webp:'Preview',svg:'Preview',bmp:'Preview',
-    pdf:'Preview',txt:'Preview',md:'Preview',csv:'Preview',json:'Code',js:'Code',css:'Code',html:'Code',
-    htm:'Code',xml:'Code',mp3:'QuickTime',wav:'QuickTime',ogg:'QuickTime',m4a:'QuickTime',
+    pdf:'Preview',txt:'Preview',md:'Preview',csv:'Preview',json:'Preview',js:'Preview',css:'Preview',html:'Preview',
+    htm:'Preview',xml:'Preview',mp3:'QuickTime',wav:'QuickTime',ogg:'QuickTime',m4a:'QuickTime',
     mp4:'QuickTime',mov:'QuickTime',webm:'QuickTime',mkv:'QuickTime'
   };
   const api = {
