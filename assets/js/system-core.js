@@ -34,7 +34,7 @@
   if (sessionProfile) state.currentUser = sessionProfile.username;
   else if (queryUser) {
     const matched = profiles.find(p => p.username.toLowerCase()===cleanName(queryUser).toLowerCase());
-    state.currentUser = matched?.username || 'User';
+    state.currentUser = matched?.username || 'user';
   } else if (!profiles.some(p => p.username.toLowerCase()===String(state.currentUser||'').toLowerCase())) {
     state.currentUser = 'user';
   }
