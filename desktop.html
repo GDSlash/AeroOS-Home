@@ -923,7 +923,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.code==='Spa
 </script>
 <script id="aeroos-menu-controller">
 (()=>{'use strict';
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const dialog=$('#aeroos-system-dialog'),title=$('#aeroos-dialog-title'),content=$('#aeroos-dialog-content'),actions=$('#aeroos-dialog-actions');
 function closeDialog(){dialog.classList.remove('open');dialog.setAttribute('aria-hidden','true');content.replaceChildren();actions.replaceChildren()}
 function showDialog(heading,body,buttons=[['OK',closeDialog]]){title.textContent=heading;content.replaceChildren();if(typeof body==='string'){const p=document.createElement('p');p.textContent=body;content.append(p)}else if(body)content.append(body);actions.replaceChildren();buttons.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b)});dialog.classList.add('open');dialog.setAttribute('aria-hidden','false');actions.querySelector('button:last-child')?.focus()}
