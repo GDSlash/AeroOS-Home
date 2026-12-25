@@ -725,7 +725,7 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
   <script>
     const params = new URLSearchParams(window.location.search);
     const userfromparam = params.get('user')?.trim() || 'GDSlash';
-    document.getElementById('userparam').textContent = userfromparam;
+    document.querySelectorAll('#userparam').forEach(el => el.textContent = userfromparam);
 
     function updateClock() {
         const now = new Date();
