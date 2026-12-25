@@ -953,8 +953,8 @@ const actionMap={
 'Finder':{'About Finder':'about-finder','Preferences...':'preferences','Empty Trash...':'empty-trash','Secure Empty Trash...':'empty-trash','Hide Finder':'hide-finder','Hide Others':'hide-others','Show All':'show-all'},
 'File':{'New Finder Window':'new-finder','New Folder':'new-folder','New Smart Folder':'smart-folder','New Burn Folder':'burn-folder','Open':'open-file','Close Window':'close-window','Get Info':'get-info','Find':'spotlight'},
 'Edit':{'Cut':'cut','Copy':'copy','Paste':'paste','Select All':'select-all','Show Clipboard':'show-clipboard','Special Characters...':'characters'},
-'View':{'Clean Up By':'sort','Sort By':'sort','Show View Options':'view-options'},
-'Go':{'Enclosing Folder':'enclosing-folder','Go to Folder...':'go-folder','Connect to Server...':'connect-server'},
+'View':{'as Icons':'view-grid','as List':'view-list','Clean Up By':'sort','Sort By':'sort','Show View Options':'view-options'},
+'Go':{'Back':'back','Forward':'forward','Enclosing Folder':'enclosing-folder','Go to Folder...':'go-folder','Connect to Server...':'connect-server'},
 'Window':{'Minimize':'minimize','Zoom':'zoom','Cycle Through Windows':'cycle-windows','Bring All to Front':'bring-front'},
 'Help':{'Help Center':'help'},'Clock':{'View as Analog':'clock-analog','View as Digital':'clock-digital','Open Date & Time Preferences...':'preferences'}
 };
@@ -988,6 +988,10 @@ function run(command,label){
  case'show-clipboard':window.AeroOS.clipboard.read().then(t=>showDialog('Clipboard',t||'(Clipboard is empty.)')).catch(e=>showDialog('Clipboard',e.message));break;
  case'characters':showDialog('Special Characters','Use your operating system’s emoji and symbol picker, if available.');break;
  case'sort':case'view-options':finderCommand('view-options');break;
+ case'view-grid':finderCommand('view-grid');break;
+ case'view-list':finderCommand('view-list');break;
+ case'back':finderCommand('back');break;
+ case'forward':finderCommand('forward');break;
  case'enclosing-folder':finderCommand('enclosing-folder');break;
  case'go-folder':showDialog('Go to Folder','Use Finder search to locate a folder by name.');break;
  case'connect-server':showDialog('Connect to Server','Network-mounted volumes are not supported by this browser desktop.');break;
@@ -1004,11 +1008,11 @@ function run(command,label){
 document.addEventListener('click',e=>{
  const item=e.target.closest('header .submenu li');
  if(item){
-   if(e.target.matches('input,button,a')){if(item.classList.contains('search')){e.stopPropagation();e.stopImmediatePropagation()}return}if(item.classList.contains('spacer')||item.classList.contains('noChoice'))return;
+   if(e.target.matches('input,button,a')){if(item.classList.contains('search')){e.stopPropagation();e.stopImmediatePropagation()}return}if(item.classList.contains('spacer'))return;
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    const menu=item.closest('header > ul.left > li')?.dataset.aeroMenu||(item.closest('header > ul.right > li')?.querySelector('#clock')?'Clock':null),label=item.dataset.aeroLabel||item.textContent.trim();
    if(item.classList.contains('hasSubMenu')){const nested=item.querySelector(':scope > ul');if(nested){nested.classList.toggle('visible');return}const nestedCommand=actionMap[menu]?.[label];if(nestedCommand)run(nestedCommand,label);else notify('Menu',label+' options are not available yet.');return}
-   const command=actionMap[menu]?.[label]||(menu==='aeroOS'&&label.startsWith('Log Out')?'logout':null);if(command)run(command,label);
+   const command=actionMap[menu]?.[label]||(menu==='aeroOS'&&label.startsWith('Log Out')?'logout':null);if(item.classList.contains('noChoice')&&!command)return;if(command)run(command,label);
    all('.submenu.visible').forEach(x=>x.classList.remove('visible'));all('header .selected').forEach(x=>x.classList.remove('selected'));return;
  }
  const root=e.target.closest('header > ul > li');
