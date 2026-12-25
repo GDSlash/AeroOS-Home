@@ -480,6 +480,16 @@ header .submenu li:not(.spacer):not(.noChoice){cursor:pointer}
 header .submenu li[aria-disabled="true"]{opacity:.45;cursor:default}
 header > ul > li.selected{background:linear-gradient(#628ee8,#315fca);color:#fff}
 header #spotlight-trigger,header #notification-center-trigger{background:transparent;border:0;color:inherit}
+body[data-appearance="dark"] header{background:linear-gradient(#555b65,#272c34);color:#f4f6fa;border-bottom:1px solid #111}
+body[data-appearance="dark"] header a{color:#f4f6fa}
+body[data-appearance="dark"] .submenu ul{background:linear-gradient(#444b56,#252a32);color:#f3f5f8;border:1px solid #111;box-shadow:0 5px 16px #0008}
+body[data-appearance="dark"] .submenu li:hover:not(.volume){background:linear-gradient(#477fc5,#24589c);color:#fff}
+body[data-appearance="dark"] footer::before{background:linear-gradient(to top,#515966,#252a32)}
+body[data-appearance="dark"] #notification-center{filter:brightness(.88)}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
+#Desktop span.focus::after{background:var(--aero-accent,#146ece)}
+
 </style></head>
 
 <body>
@@ -705,7 +715,7 @@ header #spotlight-trigger,header #notification-center-trigger{background:transpa
   <script src="assets/js/system-core.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script id="aeroos-preferences-bootstrap">
-(()=>{const api=window.AeroOS;if(!api)return;const wall=api.storage.get('wall','system1.jpg'),accent=api.storage.get('accent','#4387d6'),appearance=api.storage.get('appearance','light'),scale=api.storage.get('scale',100),volume=api.storage.get('outputVolume',0);document.body.style.backgroundImage='url("assets/img/wallpaper/'+String(wall).replace(/[^a-z0-9._-]/gi,'')+'")';document.body.dataset.appearance=appearance;document.documentElement.style.setProperty('--aero-accent',accent);document.documentElement.style.setProperty('--aero-scale',String(Number(scale)||100)+'%');const slider=document.getElementById('volume');if(slider)slider.value=volume;})();
+(()=>{const api=window.AeroOS;if(!api)return;function apply(){const wall=api.storage.get('wall','system1.jpg'),accent=api.storage.get('accent','#4387d6'),appearance=api.storage.get('appearance','light'),scale=api.storage.get('scale',100),volume=api.storage.get('outputVolume',0);document.body.style.backgroundImage='url("assets/img/wallpaper/'+String(wall).replace(/[^a-z0-9._-]/gi,'')+'")';document.body.dataset.appearance=appearance;document.body.classList.toggle('reduce-motion',!!api.storage.get('motion',false));document.body.classList.toggle('no-dock-magnify',!api.storage.get('magnify',true));document.documentElement.style.setProperty('--aero-accent',accent);document.documentElement.style.setProperty('--aero-scale',String(Number(scale)||100)+'%');const slider=document.getElementById('volume');if(slider)slider.value=volume}apply();api.subscribe('preferences-changed',apply)})();
 </script>
 
   <script>
@@ -996,7 +1006,7 @@ document.addEventListener('click',e=>{
  if(item){
    if(e.target.matches('input,button,a')){if(item.classList.contains('search')){e.stopPropagation();e.stopImmediatePropagation()}return}if(item.classList.contains('spacer')||item.classList.contains('noChoice'))return;
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   const menu=item.closest('header > ul.left > li')?.dataset.aeroMenu,label=item.dataset.aeroLabel||item.textContent.trim();
+   const menu=item.closest('header > ul.left > li')?.dataset.aeroMenu||(item.closest('header > ul.right > li')?.querySelector('#clock')?'Clock':null),label=item.dataset.aeroLabel||item.textContent.trim();
    if(item.classList.contains('hasSubMenu')){const nested=item.querySelector(':scope > ul');if(nested){nested.classList.toggle('visible');return}const nestedCommand=actionMap[menu]?.[label];if(nestedCommand)run(nestedCommand,label);else notify('Menu',label+' options are not available yet.');return}
    const command=actionMap[menu]?.[label]||(menu==='aeroOS'&&label.startsWith('Log Out')?'logout':null);if(command)run(command,label);
    $('.submenu.visible').forEach(x=>x.classList.remove('visible'));$('header .selected').forEach(x=>x.classList.remove('selected'));return;
