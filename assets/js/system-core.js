@@ -8,19 +8,41 @@
   const readState = () => safeParse(localStorage.getItem(STATE_KEY), { version: 1, currentUser: 'User', recentApps: [] });
   let state = readState();
   const defaultProfiles = [
-    { id: 'gdslash', username: 'GDSlash', avatar: 'assets/img/avatars/Flower1.png' },
     { id: 'administrator', username: 'Administrator', avatar: 'assets/img/avatars/Flower1.png' },
-    { id: 'example', username: 'Example', avatar: 'assets/img/avatars/Sailboat.png' }
+    { id: 'example', username: 'User', avatar: 'assets/img/avatars/Sailboat.png' }
   ];
   let profiles = safeParse(localStorage.getItem(PROFILE_KEY), defaultProfiles);
   if (!Array.isArray(profiles)) profiles = defaultProfiles.slice();
-  const idFor = name => cleanName(name).toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'guest';
-  const queryUser = new URLSearchParams(location.search).get('user');
-  if (queryUser) state.currentUser = cleanName(queryUser);
-  if (!profiles.some(p => p.id === idFor(state.currentUser))) profiles.push({ id: idFor(state.currentUser), username: state.currentUser, avatar: 'assets/img/avatars/Flower1.png' });
-  const persist = () => { localStorage.setItem(STATE_KEY, JSON.stringify(state)); localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles)); };
-  persist();
-  const currentProfile = () => profiles.find(p => p.id === idFor(state.currentUser)) || profiles[0];
+  const removedProfiles = profiles.filter(p => ['gdslash','guest'].includes(String(p.id).toLowerCase()) || ['gdslash','guest'].includes(String(p.username).toLowerCase()));
+  removedProfiles.forEach(p => {
+    for (let i=localStorage.length-1;i>=0;i--) {
+      const key=localStorage.key(i);
+      if (key?.startsWith('aeroos-profile:'+p.id+':')) localStorage.removeItem(key);
+    }
+    try { indexedDB.deleteDatabase(String(p.id).toLowerCase()==='gdslash'?'aeroOS-files':'aeroOS-files-'+p.id); } catch {}
+  });
+  profiles = profiles.filter(p => !removedProfiles.includes(p));
+  profiles.forEach(p => { if (String(p.username).toLowerCase()==='example') p.username='User'; });
+  for (const p of defaultProfiles) {
+    if (!profiles.some(x => x.id===p.id || String(x.username).toLowerCase()===p.username.toLowerCase())) profiles.push({ ...p });
+  }
+  const idFor = name => cleanName(name).toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'user';
+  const params = new URLSearchParams(location.search);
+  const queryUser = params.get('user');
+  const sessionName = cleanName(params.get('session') || '');
+  const sessionProfile = sessionName ? { id:'session-'+idFor(sessionName), username:sessionName, avatar:'assets/img/avatars/Flower1.png', temporary:true } : null;
+  if (sessionProfile) state.currentUser = sessionProfile.username;
+  else if (queryUser) {
+    const matched = profiles.find(p => p.username.toLowerCase()===cleanName(queryUser).toLowerCase());
+    state.currentUser = matched?.username || 'User';
+  } else if (!profiles.some(p => p.username.toLowerCase()===String(state.currentUser||'').toLowerCase())) {
+    state.currentUser = 'User';
+  }
+  const persist = () => {
+    if (!sessionProfile) localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles));
+  };
+  const currentProfile = () => sessionProfile || profiles.find(p => p.username.toLowerCase()===String(state.currentUser).toLowerCase() || p.id===idFor(state.currentUser)) || profiles[0];
   const scopedKey = key => 'aeroos-profile:' + (currentProfile()?.id || 'guest') + ':' + String(key);
   const listeners = new Map();
   function emit(type, detail = {}) {
