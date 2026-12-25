@@ -173,3 +173,16 @@ When reporting a bug, include your browser, operating system, steps to reproduce
 ## License
 
 There is currently **no `LICENSE` file in this repository**. Until a license is added, do not assume the project is MIT-licensed or that the source and assets are available for unrestricted reuse.
+
+
+## Desktop experience
+
+- Right-click the desktop for an Aqua context menu with **Create New**, **Upload a File**, and **Add Widget**.
+- New canvas and Markdown documents are stored in the user's Finder Desktop folder and open in Pixelmator or Pages. Both apps can save changes back to the desktop file.
+- Desktop widgets are opt-in on a fresh profile: Clock, Weather, Calendar, Notes, and Music are available from the context menu.
+- The old startup splash has been removed. Session transition feedback remains for logout, restart, and shutdown.
+- Mail supports local drafts and hands messages to the device's configured email application using mailto:; it does not connect to a mail server.
+
+## Install and offline use
+
+aeroOS includes a web app manifest and a service worker for install metadata and offline caching of the desktop shell and core applications. Open the site over HTTPS and use your browser's install/add-to-home-screen command. The first visit must complete online so the shell can be cached. External services and embedded apps still require an internet connection.
