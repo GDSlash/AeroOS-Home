@@ -179,6 +179,7 @@ There is currently **no `LICENSE` file in this repository**. Until a license is 
 
 - Right-click the desktop for an Aqua context menu with **Create New**, **Upload a File**, and **Add Widget**.
 - New canvas and Markdown documents are stored in the user's Finder Desktop folder and open in Pixelmator or Pages. Both apps can save changes back to the desktop file.
+- System Preferences includes default-app choices for common file types, including canvas, Markdown, text, and video files.
 - Desktop widgets are opt-in on a fresh profile: Clock, Weather, Calendar, Notes, and Music are available from the context menu.
 - The old startup splash has been removed. Session transition feedback remains for logout, restart, and shutdown.
 - Mail supports local drafts and hands messages to the device's configured email application using mailto:; it does not connect to a mail server.
