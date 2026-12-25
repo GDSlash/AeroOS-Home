@@ -7,12 +7,16 @@
   const cleanName = value => String(value || '').trim().replace(/[<>]/g, '').slice(0, 32);
   const readState = () => safeParse(localStorage.getItem(STATE_KEY), { version: 1, currentUser: 'user', recentApps: [] });
   let state = readState();
+  if (!state || typeof state !== 'object' || Array.isArray(state)) state = { version: 1, currentUser: 'user', recentApps: [] };
   const defaultProfiles = [
     { id: 'administrator', username: 'Administrator', avatar: 'assets/img/avatars/Flower1.png' },
     { id: 'example', username: 'user', avatar: 'assets/img/avatars/Sailboat.png' }
   ];
   let profiles = safeParse(localStorage.getItem(PROFILE_KEY), defaultProfiles);
   if (!Array.isArray(profiles)) profiles = defaultProfiles.slice();
+  profiles = profiles.filter(p => p && typeof p === 'object' && typeof p.id === 'string' && typeof p.username === 'string' && p.username.trim());
+  const seenProfileIds = new Set(), seenProfileNames = new Set();
+  profiles = profiles.filter(p => { const id=p.id.toLowerCase(), name=p.username.toLowerCase(); if(seenProfileIds.has(id)||seenProfileNames.has(name))return false; seenProfileIds.add(id);seenProfileNames.add(name);return true; });
   const removedProfiles = profiles.filter(p => ['gdslash','guest'].includes(String(p.id).toLowerCase()) || ['gdslash','guest'].includes(String(p.username).toLowerCase()));
   removedProfiles.forEach(p => {
     for (let i=localStorage.length-1;i>=0;i--) {
@@ -26,7 +30,7 @@
   for (const p of defaultProfiles) {
     if (!profiles.some(x => x.id===p.id || String(x.username).toLowerCase()===p.username.toLowerCase())) profiles.push({ ...p });
   }
-  const idFor = name => cleanName(name).toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'user';
+  const idFor = name => cleanName(name).toLowerCase().replace(/[^\\p{L}\\p{N}_-]+/gu, '-') || 'user';
   const params = new URLSearchParams(location.search);
   const queryUser = params.get('user');
   const sessionName = cleanName(params.get('session') || '');
@@ -122,14 +126,14 @@
     },
     notify(title, message, duration) { emit('notify', { title: String(title), message: String(message), duration }); },
     recent: {
-      add(name) { const items = api.storage.get('recentApps', []); const next = [name, ...items.filter(x => x !== name)].slice(0, 12); api.storage.set('recentApps', next); emit('recent-changed', { items: next.slice() }); },
-      list() { return api.storage.get('recentApps', []).slice(); }
+      add(name) { const saved = api.storage.get('recentApps', []), items = Array.isArray(saved) ? saved : []; const next = [name, ...items.filter(x => x !== name)].slice(0, 12); api.storage.set('recentApps', next); emit('recent-changed', { items: next.slice() }); },
+      list() { const saved = api.storage.get('recentApps', []); return Array.isArray(saved) ? saved.slice() : []; }
     },
     files: {
       appFor(fileOrName) {
         const name = typeof fileOrName === 'string' ? fileOrName : fileOrName?.name || '';
         const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
-        const custom=api.preferences.get('fileAssociations',{}); return custom[ext] || associations[ext] || 'Preview';
+        const saved=api.preferences.get('fileAssociations',{}),custom=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{}; return custom[ext] || associations[ext] || 'Preview';
       },
       associations: { ...associations },
       open(file) { emit('open-file', { file, app: api.files.appFor(file) }); }
