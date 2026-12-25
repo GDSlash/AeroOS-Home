@@ -519,7 +519,65 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
 #clock.analog::before,#clock.analog::after{content:"";position:absolute;left:50%;bottom:50%;width:1px;background:currentColor;transform-origin:bottom center}
 #clock.analog::before{height:4px;transform:translateX(-50%) rotate(var(--clock-hour,0deg))}
 #clock.analog::after{height:6px;transform:translateX(-50%) rotate(var(--clock-minute,0deg))}
-</style></head>
+</style><style id="aeroos-stage2-styles">
+/* Stage 2 · Aqua windowing, Mission Control, widgets and boot transitions */
+.aero-titlebar{touch-action:none;cursor:grab}.aero-window.is-dragging .aero-titlebar{cursor:grabbing}
+.aero-window.is-snapped-left,.aero-window.is-snapped-right,.aero-window.is-snapped-top-left,.aero-window.is-snapped-top-right,.aero-window.is-snapped-bottom-left,.aero-window.is-snapped-bottom-right{transform:none!important;border-radius:7px!important}
+.aero-window.is-snapped-left{left:0!important;top:0!important;width:50%!important;height:100%!important}
+.aero-window.is-snapped-right{left:50%!important;top:0!important;width:50%!important;height:100%!important}
+.aero-window.is-snapped-top-left{left:0!important;top:0!important;width:50%!important;height:50%!important}
+.aero-window.is-snapped-top-right{left:50%!important;top:0!important;width:50%!important;height:50%!important}
+.aero-window.is-snapped-bottom-left{left:0!important;top:50%!important;width:50%!important;height:50%!important}
+.aero-window.is-snapped-bottom-right{left:50%!important;top:50%!important;width:50%!important;height:50%!important}
+.aero-window.is-snapped-left,.aero-window.is-snapped-right,.aero-window.is-snapped-top-left,.aero-window.is-snapped-top-right,.aero-window.is-snapped-bottom-left,.aero-window.is-snapped-bottom-right{resize:both}
+.aero-resize-handle{position:absolute;right:1px;bottom:1px;width:18px;height:18px;z-index:5;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 0 42%,#7778 43% 48%,transparent 49% 60%,#7778 61% 66%,transparent 67%);opacity:.55}
+.aero-window.is-maximized .aero-resize-handle{display:none}
+#aeroos-snap-preview{position:fixed;z-index:1100;display:none;pointer-events:none;border:2px solid #fff9;border-radius:9px;background:color-mix(in srgb,var(--aero-accent,#4387d6) 25%,#fff5);box-shadow:0 0 0 1px #0002,inset 0 0 30px #fff3;transition:all .08s}
+#aeroos-mission-control{position:fixed;inset:0;z-index:1200;display:none;align-items:flex-start;justify-content:center;padding:8vh 5vw 8vh;background:linear-gradient(135deg,#10243dcc,#07101dcc);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff}
+#aeroos-mission-control.open{display:flex;animation:aeroos-overlay-in .2s ease-out}
+#aeroos-mission-control .mc-shell{width:min(1200px,100%);display:flex;flex-direction:column;gap:22px}
+#aeroos-mission-control .mc-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#aeroos-mission-control h2{font-size:clamp(22px,3vw,34px);font-weight:300;margin:0;text-shadow:0 2px 12px #0008}
+#aeroos-mission-control button{font:inherit;cursor:pointer}
+#aeroos-mission-control .mc-close{border:1px solid #ffffff66;border-radius:20px;padding:7px 15px;color:#fff;background:#ffffff20}
+#aeroos-mission-control .mc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;overflow:auto;padding:6px 4px 20px}
+#aeroos-mission-control .mc-card{position:relative;min-width:0;min-height:145px;border:1px solid #ffffff88;border-radius:12px;padding:0;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(145deg,#ffffffef,#dce9f8e8);box-shadow:0 12px 30px #0005;transition:transform .16s,box-shadow .16s}
+#aeroos-mission-control .mc-card:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 18px 36px #0007}
+#aeroos-mission-control .mc-preview{height:104px;display:flex;align-items:center;justify-content:center;gap:12px;color:#27394e;background:linear-gradient(145deg,#eaf5ff,#9dbbdc)}
+#aeroos-mission-control .mc-preview img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 3px 4px #0003)}
+#aeroos-mission-control .mc-preview span{font-size:17px;font-weight:600}
+#aeroos-mission-control .mc-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;color:#27394e;font-size:12px;background:linear-gradient(#fff,#e9edf3)}
+#aeroos-mission-control .mc-meta small{color:#60748a}
+#aeroos-mission-control .mc-card .mc-x{position:absolute;top:7px;right:7px;width:25px;height:25px;border:0;border-radius:50%;background:#17263bcc;color:#fff;font-size:17px;line-height:1}
+#aeroos-mission-control .mc-empty{padding:45px;text-align:center;color:#ffffffc9;border:1px solid #ffffff44;border-radius:14px}
+#desktop-widgets{position:fixed;z-index:2;top:58px;left:20px;width:min(250px,calc(100vw - 40px));color:#20374c;pointer-events:auto}
+#desktop-widgets .widget-card{border:1px solid #ffffffa8;border-radius:13px;padding:13px 15px;background:linear-gradient(145deg,#ffffffb8,#e8f5ff80);box-shadow:0 8px 26px #102f5060,inset 0 1px #fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#desktop-widgets .widget-time{font-size:34px;font-weight:300;letter-spacing:-1.5px;line-height:1.15}
+#desktop-widgets .widget-date{font-size:12px;color:#35546d;margin-top:3px}
+#desktop-widgets .widget-divider{height:1px;background:#ffffffb0;margin:11px 0}
+#desktop-widgets .widget-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:10px}
+#desktop-widgets .widget-calendar span{padding:4px 0;border-radius:50%}
+#desktop-widgets .widget-calendar .today{background:var(--aero-accent,#4387d6);color:#fff;font-weight:700}
+#desktop-widgets .widget-foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:10px;color:#44647e}
+#desktop-widgets .widget-foot button{border:0;background:transparent;color:inherit;text-decoration:underline;padding:2px}
+body[data-appearance="dark"] #desktop-widgets{color:#eef5ff}
+body[data-appearance="dark"] #desktop-widgets .widget-card{background:linear-gradient(145deg,#26394bcf,#17283ac9);border-color:#7188a6}
+body[data-appearance="dark"] #desktop-widgets .widget-date,body[data-appearance="dark"] #desktop-widgets .widget-foot{color:#c3d6e8}
+#dock li.is-running:after{content:"";position:absolute;left:50%;bottom:-3px;width:5px;height:5px;border-radius:50%;background:#285b91;box-shadow:0 0 2px #fff;transform:translateX(-50%)}
+#dock li{position:relative}
+#dock li img{transition:transform .12s ease,margin .12s ease}
+#aeroos-boot-screen,#aeroos-session-transition{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;background:radial-gradient(ellipse at 50% 35%,#426f9f,#152d4d 62%,#091525);transition:opacity .35s ease,visibility .35s}
+#aeroos-boot-screen img,#aeroos-session-transition img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 8px 16px #0008)}
+#aeroos-boot-screen p,#aeroos-session-transition p{margin:0;font:300 15px "Lucida Grande",sans-serif;letter-spacing:1.5px}
+#aeroos-boot-screen.leaving{opacity:0;visibility:hidden;pointer-events:none}
+#aeroos-session-transition{opacity:0;visibility:hidden;pointer-events:none}
+#aeroos-session-transition.open{opacity:1;visibility:visible}
+@keyframes aeroos-overlay-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@media(max-width:650px){#desktop-widgets{top:52px;left:10px;width:190px}#desktop-widgets .widget-time{font-size:27px}#aeroos-mission-control{padding:6vh 4vw}#aeroos-mission-control .mc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#aeroos-mission-control .mc-preview{height:80px}#aeroos-mission-control .mc-preview img{width:38px;height:38px}#aeroos-mission-control .mc-preview span{font-size:13px}}
+@media(max-width:420px){#aeroos-mission-control .mc-grid{grid-template-columns:1fr}}
+body.reduce-motion #aeroos-mission-control.open{animation:none}
+</style>
+</head>
 
 <body>
 <div id="notifications" aria-live="polite" aria-atomic="false"></div><div id="aeroos-system-dialog" aria-hidden="true"><section class="system-card" role="dialog" aria-modal="true" aria-labelledby="aeroos-dialog-title"><h2 id="aeroos-dialog-title"></h2><div id="aeroos-dialog-content"></div><div class="system-actions" id="aeroos-dialog-actions"></div></section></div><div id="aeroos-sleep-screen" aria-hidden="true"><img src="assets/misc/Logo.png" alt="aeroOS" style="width:76px;height:76px;object-fit:contain"><strong id="sleep-clock"></strong><span>Computer is sleeping</span><button type="button" id="wake-button">Wake aeroOS</button></div><aside id="notification-center" aria-label="Notification Center" aria-hidden="true"><div id="notification-center-header"><strong>Notification Center</strong><button id="notification-center-clear" type="button">Clear All</button></div><div id="notification-center-list"><div class="nc-empty">You’re all caught up.</div></div><div id="notification-center-footer">Recent notifications</div></aside>
@@ -667,6 +725,8 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
             <li class="noChoice">Zoom</li>
             <li class="shortcut noChoice" shortcut="⌘`">Cycle Through Windows</li>
             <li class="spacer"></li>
+            <li>Mission Control</li>
+            <li>Desktop Widgets</li>
             <li class="noChoice">Bring All to Front</li>
           </ul>
         </div>
@@ -745,7 +805,7 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
   <script src="assets/js/system-core.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script id="aeroos-preferences-bootstrap">
-(()=>{const api=window.AeroOS;if(!api)return;function apply(){const wall=api.preferences.get('wall','system1.jpg'),accent=api.preferences.get('accent','#4387d6'),appearance=api.preferences.get('appearance','light'),scale=api.preferences.get('scale',100),volume=api.storage.get('outputVolume',0),iconSize=api.preferences.get('iconSize',75),dockSize=api.preferences.get('dockSize',4);document.body.style.backgroundImage='url("assets/img/wallpaper/'+String(wall).replace(/[^a-z0-9._-]/gi,'')+'")';document.body.dataset.appearance=appearance;document.body.classList.toggle('reduce-motion',!!api.preferences.get('motion',false));document.body.classList.toggle('no-dock-magnify',!api.preferences.get('magnify',true));document.documentElement.style.setProperty('--aero-accent',accent);document.documentElement.style.setProperty('--aero-scale',String(Number(scale)||100)+'%');document.documentElement.style.setProperty('--desktop-icon-size',(Number(iconSize)||75)+'px');document.documentElement.style.setProperty('--dock-icon-size',(Number(dockSize)||4)+'em');document.body.style.fontSize=(13*(Number(scale)||100)/100)+'px';const slider=document.getElementById('volume');if(slider)slider.value=volume}apply();api.subscribe('preferences-changed',apply)})();
+(()=>{const api=window.AeroOS;if(!api)return;function apply(){const wall=api.preferences.get('wall','system1.jpg'),accent=api.preferences.get('accent','#4387d6'),appearance=api.preferences.get('appearance','light'),scale=api.preferences.get('scale',100),volume=api.storage.get('outputVolume',0),iconSize=api.preferences.get('iconSize',75),dockSize=api.preferences.get('dockSize',4);const wallpapers={'system1.jpg':'url("assets/img/wallpaper/system1.jpg")','system2.jpg':'linear-gradient(145deg,#b9f1d0,#42a9a0 48%,#15516a)','aqua-gradient':'linear-gradient(145deg,#d9f7ff 0%,#6cc6ed 45%,#2466ad 100%)','sunset-gradient':'linear-gradient(145deg,#ffd7b1 0%,#e98b92 48%,#624d91 100%)','midnight-gradient':'linear-gradient(145deg,#253b68 0%,#17243f 48%,#080d1a 100%)'};document.body.style.backgroundImage=wallpapers[wall]||wallpapers['system1.jpg'];document.body.dataset.appearance=appearance;document.body.classList.toggle('reduce-motion',!!api.preferences.get('motion',false));document.body.classList.toggle('no-dock-magnify',!api.preferences.get('magnify',true));document.documentElement.style.setProperty('--aero-accent',accent);document.documentElement.style.setProperty('--aero-scale',String(Number(scale)||100)+'%');document.documentElement.style.setProperty('--desktop-icon-size',(Number(iconSize)||75)+'px');document.documentElement.style.setProperty('--dock-icon-size',(Number(dockSize)||4)+'em');document.body.style.fontSize=(13*(Number(scale)||100)/100)+'px';const slider=document.getElementById('volume');if(slider)slider.value=volume}apply();api.subscribe('preferences-changed',apply)})();
 </script>
 
   <script>
@@ -1038,7 +1098,7 @@ const actionMap={
 'Edit':{'Cut':'cut','Copy':'copy','Paste':'paste','Select All':'select-all','Show Clipboard':'show-clipboard','Special Characters...':'characters'},
 'View':{'as Icons':'view-grid','as List':'view-list','Clean Up By':'sort','Sort By':'sort','Show View Options':'view-options'},
 'Go':{'Back':'back','Forward':'forward','Enclosing Folder':'enclosing-folder','Go to Folder...':'go-folder','Connect to Server...':'connect-server'},
-'Window':{'Minimize':'minimize','Zoom':'zoom','Cycle Through Windows':'cycle-windows','Bring All to Front':'bring-front'},
+'Window':{'Minimize':'minimize','Zoom':'zoom','Cycle Through Windows':'cycle-windows','Bring All to Front':'bring-front','Mission Control':'mission-control','Desktop Widgets':'desktop-widgets'},
 'Help':{'Help Center':'help'},'Clock':{'View as Analog':'clock-analog','View as Digital':'clock-digital','Open Date & Time Preferences...':'preferences'},'User':{'Switch User...':'switch-user','Log Out...':'logout'}
 };
 function run(command,label){
@@ -1080,6 +1140,9 @@ function run(command,label){
  case'go-folder':finderCommand('go-folder');break;
  case'connect-server':showDialog('Connect to Server','Network-mounted volumes are not supported by this browser desktop.');break;
  case'minimize':window.AeroOSDesktop?.minimizeActive();break;
+ case'mission-control':window.AeroOSStage2?.showMissionControl();break;
+ case'desktop-widgets':window.AeroOSStage2?.toggleWidgets();break;
+ case'show-desktop':(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>window.AeroOSDesktop.minimizeWindow(w));break;
  case'zoom':window.AeroOSDesktop?.maximizeActive();break;
  case'cycle-windows':window.AeroOSDesktop?.cycleWindow();break;
  case'bring-front':(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>{w.classList.remove('is-minimized');window.AeroOSDesktop.focusWindow(w)});break;
@@ -1125,5 +1188,6 @@ document.addEventListener('keydown',e=>{
 });
 })();
 </script>
+  <script src="assets/js/stage2.js"></script>
 </body>
 </html>
