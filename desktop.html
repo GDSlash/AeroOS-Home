@@ -979,9 +979,9 @@ function run(command,label){
  case'dock':{const box=document.createElement('div'),label=document.createElement('p'),toggle=document.createElement('button'),prefs=document.createElement('button');const enabled=window.AeroOS?.storage.get('magnify',true)!==false;label.textContent='Magnification makes Dock icons grow when you point at them.';toggle.textContent=enabled?'Turn Magnification Off':'Turn Magnification On';toggle.onclick=()=>{const next=!((window.AeroOS?.storage.get('magnify',true))!==false);window.AeroOS?.storage.set('magnify',next);document.body.classList.toggle('no-dock-magnify',!next);closeDialog()};prefs.textContent='More Dock Settings';prefs.onclick=()=>{closeDialog();openApp('System Preferences')};box.append(label,toggle,prefs);showDialog('Dock Settings',box);break}
  case'recent':{const box=document.createElement('div'),items=window.AeroOS?.recent.list()||[];if(!items.length)box.textContent='No recently opened applications.';items.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.style.margin='3px';b.onclick=()=>{closeDialog();openApp(n)};box.append(b)});showDialog('Recent Applications',box);break}
  case'empty-trash':finderCommand('empty-trash');break;
- case'hide-finder':{const w=window.AeroOSDesktop?.getWindows().find(x=>x.dataset.app==='Finder');if(w)w.classList.add('is-minimized');break}
- case'hide-others':(window.AeroOSDesktop?.getWindows()||[]).filter(w=>w.dataset.app!=='Finder').forEach(w=>w.classList.add('is-minimized'));break;
- case'show-all':(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>w.classList.remove('is-minimized'));break;
+ case'hide-finder':{const w=window.AeroOSDesktop?.getWindows().find(x=>x.dataset.app==='Finder');if(w)window.AeroOSDesktop?.minimizeWindow(w);break}
+ case'hide-others':(window.AeroOSDesktop?.getWindows()||[]).filter(w=>w.dataset.app!=='Finder').forEach(w=>window.AeroOSDesktop?.minimizeWindow(w));break;
+ case'show-all':(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>w.classList.remove('is-minimized'));window.AeroOSDesktop?.cycleWindow();break;
  case'new-finder':openApp('Finder',true);break;
  case'new-folder':finderCommand('new-folder');break;
  case'smart-folder':notify('Smart Folders','Saved search folders are not implemented yet.');break;
