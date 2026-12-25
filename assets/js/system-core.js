@@ -74,7 +74,7 @@
       get(key, fallback = null) {
         const k = scopedKey(key), value = localStorage.getItem(k);
         if (value !== null) return safeParse(value, fallback);
-        const legacy = localStorage.getItem('aeroos-' + key);
+        const legacy = currentProfile()?.id === 'gdslash' ? localStorage.getItem('aeroos-' + key) : null;
         if (legacy !== null) { localStorage.setItem(k, legacy); return safeParse(legacy, fallback); }
         return fallback;
       },
