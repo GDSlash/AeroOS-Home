@@ -490,6 +490,10 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
 #Desktop span.focus::after{background:var(--aero-accent,#146ece)}
 
+#clock.analog{display:inline-block;width:15px;height:15px;position:relative;overflow:hidden;font-size:0;vertical-align:middle;border:1px solid currentColor;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff55}
+#clock.analog::before,#clock.analog::after{content:"";position:absolute;left:50%;bottom:50%;width:1px;background:currentColor;transform-origin:bottom center}
+#clock.analog::before{height:4px;transform:translateX(-50%) rotate(var(--clock-hour,0deg))}
+#clock.analog::after{height:6px;transform:translateX(-50%) rotate(var(--clock-minute,0deg))}
 </style></head>
 
 <body>
@@ -1000,8 +1004,8 @@ function run(command,label){
  case'cycle-windows':window.AeroOSDesktop?.cycleWindow();break;
  case'bring-front':(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>{w.classList.remove('is-minimized');window.AeroOSDesktop.focusWindow(w)});break;
  case'help':showDialog('AeroOS Help Center','Help and troubleshooting documentation is available in the aeroOS GitHub repository.');break;
- case'clock-analog':notify('Date & Time','Analog clock display is not implemented yet.');break;
- case'clock-digital':notify('Date & Time','The menu bar is using digital time.');break;
+ case'clock-analog':setClockMode('analog');break;
+ case'clock-digital':setClockMode('digital');break;
  default:notify('Menu Item',label+' is not available yet.');
  }
 }
@@ -1019,11 +1023,16 @@ document.addEventListener('click',e=>{
  if(root&&root.querySelector(':scope > .submenu')&&!e.target.closest('button')&&!e.target.closest('input')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    const sub=root.querySelector(':scope > .submenu'),was=sub.classList.contains('visible');
-   $('.submenu.visible').forEach(x=>x.classList.remove('visible'));$('header .selected').forEach(x=>x.classList.remove('selected'));
+   document.querySelectorAll('.submenu.visible').forEach(x=>x.classList.remove('visible'));document.querySelectorAll('header .selected').forEach(x=>x.classList.remove('selected'));
    if(!was){sub.classList.add('visible');root.classList.add('selected')}
  }
 },true);
 document.addEventListener('click',e=>{if(!e.target.closest('header')){$('.submenu.visible').forEach(x=>x.classList.remove('visible'));$('header .selected').forEach(x=>x.classList.remove('selected'))}});
+function setClockMode(mode){const el=document.getElementById('clock');if(!el)return;if(mode==='analog'){const d=new Date();el.classList.add('analog');el.title=d.toLocaleTimeString();el.style.setProperty('--clock-hour',((d.getHours()%12)+d.getMinutes()/60)*30+'deg');el.style.setProperty('--clock-minute',d.getMinutes()*6+'deg')}else{el.classList.remove('analog');el.title='';if(typeof updateClock==='function')updateClock()}}
+const clockTick=()=>{const el=document.getElementById('clock');if(el?.classList.contains('analog')){const d=new Date();el.style.setProperty('--clock-hour',((d.getHours()%12)+d.getMinutes()/60)*30+'deg');el.style.setProperty('--clock-minute',d.getMinutes()*6+'deg');el.title=d.toLocaleTimeString()}};
+setInterval(clockTick,1000);
+document.getElementById('clock')?.addEventListener('dblclick',()=>run('preferences','Date & Time Preferences'));
+document.getElementById('volume')?.addEventListener('input',e=>{const value=Number(e.target.value)/100;document.querySelectorAll('audio,video').forEach(m=>{try{m.volume=value}catch{}});(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>{try{w.querySelector('iframe').contentDocument.querySelectorAll('audio,video').forEach(m=>{m.volume=value})}catch{}})});
 window.addEventListener('aeroos:notify',e=>notify(e.detail?.title||'aeroOS',e.detail?.message||'',e.detail?.duration||4000));
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){wake();return}
