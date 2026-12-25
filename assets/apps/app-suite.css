@@ -24,3 +24,13 @@ body[data-appearance="dark"] .calcout{background:#dce7dc;color:#172017}
 .prefs-grid .status{padding:8px 2px}
 body[data-appearance="dark"] .prefs-grid>.panel>b{border-color:#586373}
 @media(max-width:560px){.prefs-grid{grid-template-columns:minmax(0,1fr)}.prefs-grid .item button{padding:6px 9px}}
+
+/* Stage 2 wallpaper gallery */
+.wallpaper-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.wallpaper-swatches button{height:58px;min-width:0;padding:0;border:2px solid #ffffff;border-radius:8px;box-shadow:0 1px 4px #0003;transition:transform .15s,border-color .15s}
+.wallpaper-swatches button:hover{transform:translateY(-2px)}
+.wallpaper-swatches button.selected{border-color:var(--aero-accent,#4387d6);box-shadow:0 0 0 2px var(--aero-accent,#4387d6)}
+.wallpaper-swatches button[data-wall="system1.jpg"]{background:linear-gradient(145deg,#b7e7fa,#347bb8)}
+.wallpaper-swatches button[data-wall="aqua-gradient"]{background:linear-gradient(145deg,#d9f7ff,#6cc6ed 45%,#2466ad)}
+.wallpaper-swatches button[data-wall="sunset-gradient"]{background:linear-gradient(145deg,#ffd7b1,#e98b92 48%,#624d91)}
+.wallpaper-swatches button[data-wall="midnight-gradient"]{background:linear-gradient(145deg,#253b68,#17243f 48%,#080d1a)}
