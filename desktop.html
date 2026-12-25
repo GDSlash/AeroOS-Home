@@ -704,6 +704,10 @@ header #spotlight-trigger,header #notification-center-trigger{background:transpa
 
   <script src="assets/js/system-core.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script id="aeroos-preferences-bootstrap">
+(()=>{const api=window.AeroOS;if(!api)return;const wall=api.storage.get('wall','system1.jpg'),accent=api.storage.get('accent','#4387d6'),appearance=api.storage.get('appearance','light'),scale=api.storage.get('scale',100),volume=api.storage.get('outputVolume',0);document.body.style.backgroundImage='url("assets/img/wallpaper/'+String(wall).replace(/[^a-z0-9._-]/gi,'')+'")';document.body.dataset.appearance=appearance;document.documentElement.style.setProperty('--aero-accent',accent);document.documentElement.style.setProperty('--aero-scale',String(Number(scale)||100)+'%');const slider=document.getElementById('volume');if(slider)slider.value=volume;})();
+</script>
+
   <script>
     const params = new URLSearchParams(window.location.search);
     const userfromparam = params.get('user')?.trim() || 'GDSlash';
@@ -942,7 +946,7 @@ const actionMap={
 'View':{'Clean Up By':'sort','Sort By':'sort','Show View Options':'view-options'},
 'Go':{'Enclosing Folder':'enclosing-folder','Go to Folder...':'go-folder','Connect to Server...':'connect-server'},
 'Window':{'Minimize':'minimize','Zoom':'zoom','Cycle Through Windows':'cycle-windows','Bring All to Front':'bring-front'},
-'Help':{'Help Center':'help'}
+'Help':{'Help Center':'help'},'Clock':{'View as Analog':'clock-analog','View as Digital':'clock-digital','Open Date & Time Preferences...':'preferences'}
 };
 function run(command,label){
  switch(command){
@@ -970,7 +974,7 @@ function run(command,label){
  case'close-window':window.AeroOSDesktop?.closeActive();break;
  case'get-info':finderCommand('get-info');break;
  case'spotlight':$('#spotlight-trigger')?.click();break;
- case'cut':case'copy':case'paste':case'select-all':{const cmd={cut:'cut',copy:'copy',paste:'paste','select-all':'selectAll'}[command];try{document.execCommand(cmd)}catch{}break}
+ case'cut':case'copy':case'paste':case'select-all':{const cmd={cut:'cut',copy:'copy',paste:'paste','select-all':'selectAll'}[command];try{const active=window.AeroOSDesktop?.getActiveWindow(),frame=active?.querySelector('iframe'),doc=frame?.contentDocument||document;doc.execCommand(cmd)}catch{}break}
  case'show-clipboard':window.AeroOS.clipboard.read().then(t=>showDialog('Clipboard',t||'(Clipboard is empty.)')).catch(e=>showDialog('Clipboard',e.message));break;
  case'characters':showDialog('Special Characters','Use your operating system’s emoji and symbol picker, if available.');break;
  case'sort':case'view-options':finderCommand('view-options');break;
@@ -982,17 +986,19 @@ function run(command,label){
  case'cycle-windows':window.AeroOSDesktop?.cycleWindow();break;
  case'bring-front':(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>{w.classList.remove('is-minimized');window.AeroOSDesktop.focusWindow(w)});break;
  case'help':showDialog('AeroOS Help Center','Help and troubleshooting documentation is available in the aeroOS GitHub repository.');break;
+ case'clock-analog':notify('Date & Time','Analog clock display is not implemented yet.');break;
+ case'clock-digital':notify('Date & Time','The menu bar is using digital time.');break;
  default:notify('Menu Item',label+' is not available yet.');
  }
 }
 document.addEventListener('click',e=>{
  const item=e.target.closest('header .submenu li');
  if(item){
-   if(e.target.matches('input,button,a')||item.classList.contains('spacer')||item.classList.contains('noChoice'))return;
+   if(e.target.matches('input,button,a')){if(item.classList.contains('search')){e.stopPropagation();e.stopImmediatePropagation()}return}if(item.classList.contains('spacer')||item.classList.contains('noChoice'))return;
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    const menu=item.closest('header > ul.left > li')?.dataset.aeroMenu,label=item.dataset.aeroLabel||item.textContent.trim();
-   if(item.classList.contains('hasSubMenu')){item.classList.toggle('submenu-open');return}
-   const command=actionMap[menu]?.[label];if(command)run(command,label);
+   if(item.classList.contains('hasSubMenu')){const nested=item.querySelector(':scope > ul');if(nested){nested.classList.toggle('visible');return}const nestedCommand=actionMap[menu]?.[label];if(nestedCommand)run(nestedCommand,label);else notify('Menu',label+' options are not available yet.');return}
+   const command=actionMap[menu]?.[label]||(menu==='aeroOS'&&label.startsWith('Log Out')?'logout':null);if(command)run(command,label);
    $('.submenu.visible').forEach(x=>x.classList.remove('visible'));$('header .selected').forEach(x=>x.classList.remove('selected'));return;
  }
  const root=e.target.closest('header > ul > li');
@@ -1004,7 +1010,6 @@ document.addEventListener('click',e=>{
  }
 },true);
 document.addEventListener('click',e=>{if(!e.target.closest('header')){$('.submenu.visible').forEach(x=>x.classList.remove('visible'));$('header .selected').forEach(x=>x.classList.remove('selected'))}});
-$('#clock')?.addEventListener('dblclick',()=>openApp('System Preferences'));
 window.addEventListener('aeroos:notify',e=>notify(e.detail?.title||'aeroOS',e.detail?.message||'',e.detail?.duration||4000));
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){wake();return}
