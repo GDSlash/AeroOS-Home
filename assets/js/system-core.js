@@ -121,7 +121,7 @@
       appFor(fileOrName) {
         const name = typeof fileOrName === 'string' ? fileOrName : fileOrName?.name || '';
         const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
-        return associations[ext] || 'Preview';
+        const custom=api.preferences.get('fileAssociations',{}); return custom[ext] || associations[ext] || 'Preview';
       },
       associations: { ...associations },
       open(file) { emit('open-file', { file, app: api.files.appFor(file) }); }
