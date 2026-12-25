@@ -1,0 +1,131 @@
+/* aeroOS shared system services — browser sandbox implementation */
+(() => {
+  'use strict';
+  const STATE_KEY = 'aeroos-system-state';
+  const PROFILE_KEY = 'aeroos-profiles';
+  const safeParse = (value, fallback) => { try { return value == null ? fallback : JSON.parse(value); } catch { return fallback; } };
+  const cleanName = value => String(value || '').trim().replace(/[<>]/g, '').slice(0, 32);
+  const readState = () => safeParse(localStorage.getItem(STATE_KEY), { version: 1, currentUser: 'GDSlash', recentApps: [] });
+  let state = readState();
+  const defaultProfiles = [
+    { id: 'gdslash', username: 'GDSlash', avatar: 'assets/img/avatars/Flower1.png' },
+    { id: 'administrator', username: 'Administrator', avatar: 'assets/img/avatars/Flower1.png' },
+    { id: 'example', username: 'Example', avatar: 'assets/img/avatars/Sailboat.png' }
+  ];
+  let profiles = safeParse(localStorage.getItem(PROFILE_KEY), defaultProfiles);
+  if (!Array.isArray(profiles)) profiles = defaultProfiles.slice();
+  const idFor = name => cleanName(name).toLowerCase().replace(/[^a-z0-9_-]/g, '-') || 'guest';
+  const queryUser = new URLSearchParams(location.search).get('user');
+  if (queryUser) state.currentUser = cleanName(queryUser);
+  if (!profiles.some(p => p.id === idFor(state.currentUser))) profiles.push({ id: idFor(state.currentUser), username: state.currentUser, avatar: 'assets/img/avatars/Flower1.png' });
+  const persist = () => { localStorage.setItem(STATE_KEY, JSON.stringify(state)); localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles)); };
+  persist();
+  const currentProfile = () => profiles.find(p => p.id === idFor(state.currentUser)) || profiles[0];
+  const scopedKey = key => 'aeroos-profile:' + (currentProfile()?.id || 'guest') + ':' + String(key);
+  const listeners = new Map();
+  function emit(type, detail = {}) {
+    window.dispatchEvent(new CustomEvent('aeroos:' + type, { detail }));
+    (listeners.get(type) || []).forEach(fn => { try { fn(detail); } catch (error) { console.error(error); } });
+  }
+  const associations = {
+    jpg:'Preview',jpeg:'Preview',png:'Preview',gif:'Preview',webp:'Preview',svg:'Preview',bmp:'Preview',
+    pdf:'Preview',txt:'Preview',md:'Preview',csv:'Preview',json:'Code',js:'Code',css:'Code',html:'Code',
+    htm:'Code',xml:'Code',mp3:'QuickTime',wav:'QuickTime',ogg:'QuickTime',m4a:'QuickTime',
+    mp4:'QuickTime',mov:'QuickTime',webm:'QuickTime',mkv:'QuickTime'
+  };
+  const api = {
+    version: '1.1',
+    get currentUser() { return state.currentUser; },
+    get profile() { return { ...currentProfile() }; },
+    profiles: {
+      list: () => profiles.map(p => ({ ...p })),
+      create(name, avatar) {
+        const username = cleanName(name), id = idFor(username);
+        if (!username) throw new Error('Enter a profile name.');
+        if (profiles.some(p => p.id === id)) throw new Error('That profile already exists.');
+        const profile = { id, username, avatar: avatar || 'assets/img/avatars/Flower1.png', created: Date.now() };
+        profiles.push(profile); persist(); emit('profiles-changed', { profiles: api.profiles.list() }); return { ...profile };
+      },
+      remove(id) {
+        if (id === currentProfile()?.id) throw new Error('You cannot delete the active profile.');
+        if (profiles.length <= 1) throw new Error('At least one profile must remain.');
+        profiles = profiles.filter(p => p.id !== id); localStorage.removeItem('aeroos-profile:' + id + ':'); persist();
+        emit('profiles-changed', { profiles: api.profiles.list() });
+      },
+      switch(name) {
+        const profile = profiles.find(p => p.id === idFor(name) || p.username === name);
+        if (!profile) throw new Error('Profile not found.');
+        state.currentUser = profile.username; persist(); emit('session-changed', { user: profile.username });
+        location.href = 'desktop.html?user=' + encodeURIComponent(profile.username);
+      }
+    },
+    session: {
+      logout() { emit('session-ending', { reason: 'logout' }); location.href = 'index.html'; },
+      restart() { emit('session-ending', { reason: 'restart' }); location.reload(); },
+      shutdown() { emit('session-ending', { reason: 'shutdown' }); location.href = 'index.html?shutdown=1'; }
+    },
+    storage: {
+      get(key, fallback = null) {
+        const k = scopedKey(key), value = localStorage.getItem(k);
+        if (value !== null) return safeParse(value, fallback);
+        const legacy = localStorage.getItem('aeroos-' + key);
+        if (legacy !== null) { localStorage.setItem(k, legacy); return safeParse(legacy, fallback); }
+        return fallback;
+      },
+      set(key, value) { localStorage.setItem(scopedKey(key), JSON.stringify(value)); emit('storage-changed', { key }); },
+      remove(key) { localStorage.removeItem(scopedKey(key)); emit('storage-changed', { key }); }
+    },
+    preferences: {
+      get(key, fallback = null) { return api.storage.get('preference:' + key, fallback); },
+      set(key, value) { api.storage.set('preference:' + key, value); emit('preferences-changed', { key, value }); }
+    },
+    subscribe(type, callback) {
+      if (!listeners.has(type)) listeners.set(type, new Set());
+      listeners.get(type).add(callback); return () => listeners.get(type)?.delete(callback);
+    },
+    notify(title, message, duration) { emit('notify', { title: String(title), message: String(message), duration }); },
+    recent: {
+      add(name) { state.recentApps = [name, ...(state.recentApps || []).filter(x => x !== name)].slice(0, 12); persist(); emit('recent-changed', { items: state.recentApps.slice() }); },
+      list() { return (state.recentApps || []).slice(); }
+    },
+    files: {
+      appFor(fileOrName) {
+        const name = typeof fileOrName === 'string' ? fileOrName : fileOrName?.name || '';
+        const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+        return associations[ext] || 'Preview';
+      },
+      associations: { ...associations },
+      open(file) { emit('open-file', { file, app: api.files.appFor(file) }); }
+    },
+    async clipboard: undefined
+  };
+  api.clipboard = {
+    async write(text) {
+      const value = String(text ?? '');
+      try { await navigator.clipboard.writeText(value); }
+      catch {
+        const area = document.createElement('textarea'); area.value = value; area.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.append(area); area.select(); const ok = document.execCommand('copy'); area.remove();
+        if (!ok) throw new Error('Clipboard access was denied by the browser.');
+      }
+      emit('clipboard-changed', { value });
+      return true;
+    },
+    async read() {
+      try { return await navigator.clipboard.readText(); }
+      catch { throw new Error('Reading the system clipboard requires browser permission.'); }
+    }
+  };
+  api.pickFile = ({ accept = '*/*', multiple = false } = {}) => new Promise((resolve, reject) => {
+    const input = document.createElement('input'); input.type = 'file'; input.accept = accept; input.multiple = !!multiple;
+    input.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.append(input);
+    input.addEventListener('change', () => { const files = Array.from(input.files || []); input.remove(); resolve(multiple ? files : (files[0] || null)); }, { once: true });
+    input.addEventListener('cancel', () => { input.remove(); resolve(multiple ? [] : null); }, { once: true });
+    input.click();
+  });
+  window.AeroOS = api;
+  window.addEventListener('storage', event => {
+    if (event.key === PROFILE_KEY) { profiles = safeParse(event.newValue, profiles); emit('profiles-changed', { profiles: api.profiles.list() }); }
+    if (event.key === STATE_KEY) { state = readState(); emit('session-changed', { user: state.currentUser }); }
+  });
+})();
