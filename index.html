@@ -338,8 +338,6 @@
     const builtInUsers = JSON.parse(document.getElementById('users-data').textContent);
     const savedUsers = (window.AeroOS?.profiles.list() || []).filter(p => !builtInUsers.some(u => u.username === p.username)).map(p => ({ username:p.username, avatar:p.avatar, password:"" }));
     const userData = [...builtInUsers, ...savedUsers];
-        document.getElementById('users-data').textContent
-    );
     let activeUser = null;
 
     function init() {
