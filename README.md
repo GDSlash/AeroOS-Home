@@ -39,7 +39,8 @@ This is a front-end project, not a real operating system or a virtual machine. I
 - **Functional menu bar** — About, app launching, Finder commands, file opening, clipboard actions, window controls, recent apps, sleep, logout, restart, and shutdown. Some menu items are explicitly marked or reported as unavailable.
 - **Application windows** — focus management, dragging, maximize/restore, minimize, close, multiple Finder windows, and recovery of the next active window after closing or minimizing.
 - **Shared system services** — a common API in `assets/js/system-core.js` for local profiles, profile-scoped storage, preferences, recent apps, notifications, clipboard access, file picking, and file-type associations.
-- **User profiles** — local profiles can be created, switched, and deleted. App data, preferences, and Finder storage are separated by profile in this browser.
+- **User profiles** — the built-in `Administrator` and `user` profiles can be switched or removed. `Other…` starts a temporary named guest session without creating a saved account. App data, preferences, and Finder storage are separated by profile in this browser.
+- **System Preferences** — live controls for Light/Dark Aqua, accent colour, wallpaper, desktop icon size, Dock size and magnification, reduced motion, interface scale, and local profile management.
 - **File integration** — Finder stores files in IndexedDB; common file types open in Preview, Code, or QuickTime. Finder uploads and the Preview/QuickTime open dialogs use the shared file picker.
 - **Audio controls** — the menu-bar slider updates accessible audio/video elements in aeroOS windows. Browser and device volume still controls the actual output level for the whole computer.
 - **Notifications** — toast notifications and a session-based Notification Center.
@@ -87,7 +88,7 @@ There is no build step or package installation required. The project is made of 
 
 The root `index.html` is the login screen. The desktop page is `desktop.html`; you can open [http://localhost:8000/desktop.html](http://localhost:8000/desktop.html) directly while developing.
 
-The login screen currently uses account data stored in the page's client-side source. It is a visual/demo login flow, **not secure authentication**. Do not use it to protect private information.
+The login screen includes the `Administrator` and `user` demo profiles. Choosing `Other…` asks for a display name and starts a temporary guest session. Account data and sessions are managed entirely in the browser; this is a visual/demo login flow, **not secure authentication**. Do not use it to protect private information.
 
 ## Project layout
 
