@@ -387,7 +387,7 @@
         transform: scale(1);
         transform-origin: bottom center !important;
         transition: all 0.2s;
-        width: 4em;
+        width: var(--dock-icon-size, 4em);
         -webkit-box-reflect: below -5px
         linear-gradient(to top, rgba(230, 230, 230, 0.2), transparent);
     }
@@ -405,7 +405,7 @@
 
     @media (max-width: 600px) {
         footer { min-width: 0; }
-        footer img { width: 2.8em; }
+        footer img { width: min(var(--dock-icon-size, 4em), 2.8em); }
         header { font-size: 0.72em; }
     }
 
@@ -745,7 +745,7 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
   <script src="assets/js/system-core.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script id="aeroos-preferences-bootstrap">
-(()=>{const api=window.AeroOS;if(!api)return;function apply(){const wall=api.storage.get('wall','system1.jpg'),accent=api.storage.get('accent','#4387d6'),appearance=api.storage.get('appearance','light'),scale=api.storage.get('scale',100),volume=api.storage.get('outputVolume',0);document.body.style.backgroundImage='url("assets/img/wallpaper/'+String(wall).replace(/[^a-z0-9._-]/gi,'')+'")';document.body.dataset.appearance=appearance;document.body.classList.toggle('reduce-motion',!!api.storage.get('motion',false));document.body.classList.toggle('no-dock-magnify',!api.storage.get('magnify',true));document.documentElement.style.setProperty('--aero-accent',accent);document.documentElement.style.setProperty('--aero-scale',String(Number(scale)||100)+'%');document.body.style.fontSize=(13*(Number(scale)||100)/100)+'px';const slider=document.getElementById('volume');if(slider)slider.value=volume}apply();api.subscribe('preferences-changed',apply)})();
+(()=>{const api=window.AeroOS;if(!api)return;function apply(){const wall=api.preferences.get('wall','system1.jpg'),accent=api.preferences.get('accent','#4387d6'),appearance=api.preferences.get('appearance','light'),scale=api.preferences.get('scale',100),volume=api.storage.get('outputVolume',0),iconSize=api.preferences.get('iconSize',75),dockSize=api.preferences.get('dockSize',4);document.body.style.backgroundImage='url("assets/img/wallpaper/'+String(wall).replace(/[^a-z0-9._-]/gi,'')+'")';document.body.dataset.appearance=appearance;document.body.classList.toggle('reduce-motion',!!api.preferences.get('motion',false));document.body.classList.toggle('no-dock-magnify',!api.preferences.get('magnify',true));document.documentElement.style.setProperty('--aero-accent',accent);document.documentElement.style.setProperty('--aero-scale',String(Number(scale)||100)+'%');document.documentElement.style.setProperty('--desktop-icon-size',(Number(iconSize)||75)+'px');document.documentElement.style.setProperty('--dock-icon-size',(Number(dockSize)||4)+'em');document.body.style.fontSize=(13*(Number(scale)||100)/100)+'px';const slider=document.getElementById('volume');if(slider)slider.value=volume}apply();api.subscribe('preferences-changed',apply)})();
 </script>
 
   <script>
