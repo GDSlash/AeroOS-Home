@@ -47,7 +47,7 @@ function bindWindow(w){
  bar.onmousedown=null;bar.ondblclick=e=>{if(e.target.closest('.aero-window-controls'))return;maximize(w)};
  bar.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest('.aero-window-controls'))return;
-  e.preventDefault();desk()?.focusWindow(w);
+  desk()?.focusWindow(w);
   if(w.classList.contains('is-maximized')||snapClasses.some(c=>w.classList.contains(c))){
    restore(w);const rr=w.getBoundingClientRect(),lr=layer().getBoundingClientRect();w.style.left=Math.max(0,e.clientX-lr.left-rr.width/2)+'px';w.style.top=Math.max(0,e.clientY-lr.top-14)+'px';
   }
