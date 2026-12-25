@@ -931,10 +931,10 @@ downloadsButton.addEventListener('click',e=>{e.stopPropagation();fan.classList.t
 // immediately, without waiting for Finder to be opened for the first time.
 const desktop=document.getElementById('Desktop');
 const desktopShortcuts=[
- {name:'Macintosh HD',target:'Finder',icon:'assets/img/files/Disk.png'},
+ {name:'Macintosh HD',target:'Finder',icon:'../assets/img/files/Disk.png'},
  {name:'OS Original',target:'Finder',icon:'assets/img/files/Disk.png'},
- {name:'Music',target:'Music',icon:'assets/img/apps/Music.png'},
- {name:'Minecraft',target:'Minecraft',icon:'assets/img/apps/Minecraft.png'}
+ {name:'Music',target:'Music',icon:'../assets/img/apps/Music.png'},
+ {name:'Minecraft',target:'Minecraft',icon:'../assets/img/apps/Minecraft.png'}
 ];
 const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 async function ensureDesktopDefaults(){
