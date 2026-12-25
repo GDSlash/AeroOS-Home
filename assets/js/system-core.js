@@ -22,7 +22,7 @@
     try { indexedDB.deleteDatabase(String(p.id).toLowerCase()==='gdslash'?'aeroOS-files':'aeroOS-files-'+p.id); } catch {}
   });
   profiles = profiles.filter(p => !removedProfiles.includes(p));
-  profiles.forEach(p => { if (String(p.username).toLowerCase()==='example') p.username='user'; });
+  profiles.forEach(p => { if (['example','user'].includes(String(p.username).toLowerCase())) p.username='user'; });
   for (const p of defaultProfiles) {
     if (!profiles.some(x => x.id===p.id || String(x.username).toLowerCase()===p.username.toLowerCase())) profiles.push({ ...p });
   }
@@ -35,8 +35,9 @@
   else if (queryUser) {
     const matched = profiles.find(p => p.username.toLowerCase()===cleanName(queryUser).toLowerCase());
     state.currentUser = matched?.username || 'user';
-  } else if (!profiles.some(p => p.username.toLowerCase()===String(state.currentUser||'').toLowerCase())) {
-    state.currentUser = 'user';
+  } else {
+    const matched = profiles.find(p => p.username.toLowerCase()===String(state.currentUser||'').toLowerCase());
+    state.currentUser = matched?.username || 'user';
   }
   const persist = () => {
     if (!sessionProfile) localStorage.setItem(STATE_KEY, JSON.stringify(state));
