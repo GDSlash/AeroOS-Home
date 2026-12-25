@@ -966,7 +966,7 @@ function run(command,label){
  switch(command){
  case'about':showDialog('About aeroOS','aeroOS Web Desktop · Version 1.1\\nA browser-based desktop environment inspired by classic Aqua interfaces.');break;
  case'about-finder':showDialog('About Finder','Finder helps you browse and organize files stored in this browser on this device.');break;
- case'updates':notify('Software Update','You are running the latest available aeroOS web build.');break;
+ case'updates':showDialog('Software Update','No automatic update service is connected. Check the aeroOS repository for the latest published build.');break;
  case'store':openApp('App Store');break;
  case'preferences':openApp('System Preferences');break;
  case'force-quit':forceQuit();break;
@@ -974,7 +974,7 @@ function run(command,label){
  case'restart':showDialog('Restart aeroOS?','Your current browser session will reload.',[['Cancel',closeDialog],['Restart',()=>window.AeroOS?.session.restart()]]);break;
  case'shutdown':showDialog('Shut Down aeroOS?','This will return to the login screen. Your locally saved files and settings will remain on this device.',[['Cancel',closeDialog],['Shut Down',()=>window.AeroOS?.session.shutdown()]]);break;
  case'logout':showDialog('Log Out?','Return to the user selection screen?',[['Cancel',closeDialog],['Log Out',()=>window.AeroOS?.session.logout()]]);break;
- case'dock':showDialog('Dock Settings','Dock magnification and appearance can be adjusted in System Preferences.',[['Open Preferences',()=>{closeDialog();openApp('System Preferences')}],['OK',closeDialog]]);break;
+ case'dock':{const box=document.createElement('div'),label=document.createElement('p'),toggle=document.createElement('button'),prefs=document.createElement('button');const enabled=window.AeroOS?.storage.get('magnify',true)!==false;label.textContent='Magnification makes Dock icons grow when you point at them.';toggle.textContent=enabled?'Turn Magnification Off':'Turn Magnification On';toggle.onclick=()=>{const next=!((window.AeroOS?.storage.get('magnify',true))!==false);window.AeroOS?.storage.set('magnify',next);document.body.classList.toggle('no-dock-magnify',!next);closeDialog()};prefs.textContent='More Dock Settings';prefs.onclick=()=>{closeDialog();openApp('System Preferences')};box.append(label,toggle,prefs);showDialog('Dock Settings',box);break}
  case'recent':{const box=document.createElement('div'),items=window.AeroOS?.recent.list()||[];if(!items.length)box.textContent='No recently opened applications.';items.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.style.margin='3px';b.onclick=()=>{closeDialog();openApp(n)};box.append(b)});showDialog('Recent Applications',box);break}
  case'empty-trash':finderCommand('empty-trash');break;
  case'hide-finder':{const w=window.AeroOSDesktop?.getWindows().find(x=>x.dataset.app==='Finder');if(w)w.classList.add('is-minimized');break}
