@@ -326,7 +326,7 @@
         "avatar": "assets/img/avatars/Flower1.png"
     },
     {
-        "username": "Example",
+        "username": "User",
         "password": "enter",
         "avatar": "assets/img/avatars/Sailboat.png"
     }
@@ -402,13 +402,9 @@
     }
 
     function handleOther() {
-        const username = prompt('Enter a profile name:');
+        const username = prompt('What should aeroOS call you for this session?');
         if (!username || !username.trim()) return;
-        try {
-            const profile = window.AeroOS.profiles.create(username.trim());
-            window.AeroOS.profiles.activate(profile.username);
-            window.location.href = 'desktop.html?user=' + encodeURIComponent(profile.username);
-        } catch (error) { alert(error.message); }
+        window.location.href = 'desktop.html?session=' + encodeURIComponent(username.trim());
     }
 
     function goBack() {
