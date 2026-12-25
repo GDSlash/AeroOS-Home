@@ -30,7 +30,9 @@
   const params = new URLSearchParams(location.search);
   const queryUser = params.get('user');
   const sessionName = cleanName(params.get('session') || '');
-  const sessionProfile = sessionName ? { id:'session-'+idFor(sessionName), username:sessionName, avatar:'assets/img/avatars/Flower1.png', temporary:true } : null;
+  const sessionToken = sessionName ? (sessionStorage.getItem('aeroos-temporary-session-id') || (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10))) : null;
+  if (sessionName && !sessionStorage.getItem('aeroos-temporary-session-id')) sessionStorage.setItem('aeroos-temporary-session-id', sessionToken);
+  const sessionProfile = sessionName ? { id:'session-'+idFor(sessionName)+'-'+sessionToken, username:sessionName, avatar:'assets/img/avatars/Flower1.png', temporary:true } : null;
   if (sessionProfile) state.currentUser = sessionProfile.username;
   else if (queryUser) {
     const matched = profiles.find(p => p.username.toLowerCase()===cleanName(queryUser).toLowerCase());
@@ -45,6 +47,12 @@
   };
   const currentProfile = () => sessionProfile || profiles.find(p => p.username.toLowerCase()===String(state.currentUser).toLowerCase() || p.id===idFor(state.currentUser)) || profiles[0];
   const scopedKey = key => 'aeroos-profile:' + (currentProfile()?.id || 'guest') + ':' + String(key);
+  const scopedStorage = () => sessionProfile ? sessionStorage : localStorage;
+  function clearTemporarySession() {
+    if (!sessionProfile) return;
+    try { for (let i=sessionStorage.length-1;i>=0;i--) { const key=sessionStorage.key(i); if (key?.startsWith('aeroos-profile:'+sessionProfile.id+':')) sessionStorage.removeItem(key); } sessionStorage.removeItem('aeroos-temporary-session-id'); } catch {}
+    try { indexedDB.deleteDatabase('aeroOS-files-'+sessionProfile.id); } catch {}
+  }
   const listeners = new Map();
   function emit(type, detail = {}) {
     window.dispatchEvent(new CustomEvent('aeroos:' + type, { detail }));
@@ -89,20 +97,20 @@
       }
     },
     session: {
-      logout() { emit('session-ending', { reason: 'logout' }); setTimeout(() => { location.href = 'index.html'; }, 360); },
+      logout() { emit('session-ending', { reason: 'logout' }); setTimeout(() => { clearTemporarySession(); location.href = 'index.html'; }, 360); },
       restart() { emit('session-ending', { reason: 'restart' }); setTimeout(() => location.reload(), 360); },
-      shutdown() { emit('session-ending', { reason: 'shutdown' }); setTimeout(() => { location.href = 'index.html?shutdown=1'; }, 360); }
+      shutdown() { emit('session-ending', { reason: 'shutdown' }); setTimeout(() => { clearTemporarySession(); location.href = 'index.html?shutdown=1'; }, 360); }
     },
     storage: {
       get(key, fallback = null) {
-        const k = scopedKey(key), value = localStorage.getItem(k);
+        const k = scopedKey(key), area = scopedStorage(), value = area.getItem(k);
         if (value !== null) return safeParse(value, fallback);
-        const legacy = currentProfile()?.id === 'gdslash' ? localStorage.getItem('aeroos-' + key) : null;
-        if (legacy !== null) { localStorage.setItem(k, legacy); return safeParse(legacy, fallback); }
+        const legacy = !sessionProfile && currentProfile()?.id === 'gdslash' ? localStorage.getItem('aeroos-' + key) : null;
+        if (legacy !== null) { area.setItem(k, legacy); return safeParse(legacy, fallback); }
         return fallback;
       },
-      set(key, value) { localStorage.setItem(scopedKey(key), JSON.stringify(value)); emit('storage-changed', { key }); },
-      remove(key) { localStorage.removeItem(scopedKey(key)); emit('storage-changed', { key }); }
+      set(key, value) { scopedStorage().setItem(scopedKey(key), JSON.stringify(value)); emit('storage-changed', { key }); },
+      remove(key) { scopedStorage().removeItem(scopedKey(key)); emit('storage-changed', { key }); }
     },
     preferences: {
       get(key, fallback = null) { return api.storage.get(key, fallback); },
@@ -114,8 +122,8 @@
     },
     notify(title, message, duration) { emit('notify', { title: String(title), message: String(message), duration }); },
     recent: {
-      add(name) { state.recentApps = [name, ...(state.recentApps || []).filter(x => x !== name)].slice(0, 12); persist(); emit('recent-changed', { items: state.recentApps.slice() }); },
-      list() { return (state.recentApps || []).slice(); }
+      add(name) { const items = api.storage.get('recentApps', []); const next = [name, ...items.filter(x => x !== name)].slice(0, 12); api.storage.set('recentApps', next); emit('recent-changed', { items: next.slice() }); },
+      list() { return api.storage.get('recentApps', []).slice(); }
     },
     files: {
       appFor(fileOrName) {
