@@ -89,9 +89,9 @@
       }
     },
     session: {
-      logout() { emit('session-ending', { reason: 'logout' }); location.href = 'index.html'; },
-      restart() { emit('session-ending', { reason: 'restart' }); location.reload(); },
-      shutdown() { emit('session-ending', { reason: 'shutdown' }); location.href = 'index.html?shutdown=1'; }
+      logout() { emit('session-ending', { reason: 'logout' }); setTimeout(() => { location.href = 'index.html'; }, 360); },
+      restart() { emit('session-ending', { reason: 'restart' }); setTimeout(() => location.reload(), 360); },
+      shutdown() { emit('session-ending', { reason: 'shutdown' }); setTimeout(() => { location.href = 'index.html?shutdown=1'; }, 360); }
     },
     storage: {
       get(key, fallback = null) {
