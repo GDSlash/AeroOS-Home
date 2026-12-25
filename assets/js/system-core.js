@@ -5,7 +5,7 @@
   const PROFILE_KEY = 'aeroos-profiles';
   const safeParse = (value, fallback) => { try { return value == null ? fallback : JSON.parse(value); } catch { return fallback; } };
   const cleanName = value => String(value || '').trim().replace(/[<>]/g, '').slice(0, 32);
-  const readState = () => safeParse(localStorage.getItem(STATE_KEY), { version: 1, currentUser: 'GDSlash', recentApps: [] });
+  const readState = () => safeParse(localStorage.getItem(STATE_KEY), { version: 1, currentUser: 'User', recentApps: [] });
   let state = readState();
   const defaultProfiles = [
     { id: 'gdslash', username: 'GDSlash', avatar: 'assets/img/avatars/Flower1.png' },
@@ -35,7 +35,7 @@
   };
   const api = {
     version: '1.1',
-    get currentUser() { return state.currentUser; },
+    get currentUser() { return sessionProfile?.username || state.currentUser; },
     get profile() { return { ...currentProfile() }; },
     profiles: {
       list: () => profiles.map(p => ({ ...p })),
@@ -82,8 +82,8 @@
       remove(key) { localStorage.removeItem(scopedKey(key)); emit('storage-changed', { key }); }
     },
     preferences: {
-      get(key, fallback = null) { return api.storage.get('preference:' + key, fallback); },
-      set(key, value) { api.storage.set('preference:' + key, value); emit('preferences-changed', { key, value }); }
+      get(key, fallback = null) { return api.storage.get(key, fallback); },
+      set(key, value) { api.storage.set(key, value); emit('preferences-changed', { key, value }); }
     },
     subscribe(type, callback) {
       if (!listeners.has(type)) listeners.set(type, new Set());
