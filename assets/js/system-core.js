@@ -52,6 +52,12 @@
         profiles = profiles.filter(p => p.id !== id); localStorage.removeItem('aeroos-profile:' + id + ':'); persist();
         emit('profiles-changed', { profiles: api.profiles.list() });
       },
+      activate(name) {
+        const profile = profiles.find(p => p.id === idFor(name) || p.username === name);
+        if (!profile) throw new Error('Profile not found.');
+        state.currentUser = profile.username; persist(); emit('session-changed', { user: profile.username });
+        return { ...profile };
+      },
       switch(name) {
         const profile = profiles.find(p => p.id === idFor(name) || p.username === name);
         if (!profile) throw new Error('Profile not found.');
