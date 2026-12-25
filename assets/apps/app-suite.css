@@ -9,3 +9,18 @@ body[data-appearance="dark"] .item{background:#303945;border-color:#505d6c}
 body[data-appearance="dark"] .calendar .day{background:#252d37;border-color:#596575;color:#e8edf4}
 body[data-appearance="dark"] .screen{background:#111820}
 body[data-appearance="dark"] .calcout{background:#dce7dc;color:#172017}
+
+/* System Preferences layout */
+.prefs-grid{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.prefs-grid>.panel{margin:0;min-width:0}
+.prefs-grid>.panel>b{display:block;font-size:14px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #ddd}
+.prefs-grid .field{margin:12px 0}
+.prefs-grid input[type="range"]{width:100%;padding:0;accent-color:var(--aero-accent,#4387d6)}
+.prefs-grid input[type="color"]{width:54px;height:34px;padding:3px}
+.prefs-grid .list{margin:8px 0 12px}
+.prefs-grid .item{flex-wrap:wrap}
+.prefs-grid .item span{flex:1;min-width:100px}
+.prefs-grid .row input.grow{min-width:0}
+.prefs-grid .status{padding:8px 2px}
+body[data-appearance="dark"] .prefs-grid>.panel>b{border-color:#586373}
+@media(max-width:560px){.prefs-grid{grid-template-columns:minmax(0,1fr)}.prefs-grid .item button{padding:6px 9px}}
