@@ -26,7 +26,7 @@ function preferences(){
   '<section class="panel"><b>System & Accessibility</b><label class="row"><input type="checkbox" id="sounds"> Play system sounds</label><label class="row"><input type="checkbox" id="motion"> Reduce motion</label><div class="field"><label for="scale">Interface scale</label><input id="scale" type="range" min="90" max="120" step="1"></div><button id="reset">Restore default settings</button></section>'+
   '<section class="panel"><b>About aeroOS</b><p>aeroOS Web Desktop<br>Version 1.3<br>Browser-based Aqua-inspired environment</p><p class="muted">This is a frontend desktop simulation, not a native operating system.</p></section>'+
   '</div><p class="status" id="prefs-status" aria-live="polite">Changes are applied as you make them and saved in this browser.</p>');
- const defaults={appearance:'light',accent:'#4387d6',wall:'system1.jpg',motion:false,magnify:true,scale:100,iconSize:75,dockSize:4,sounds:true,widgets:false,desktopWidgets:[]};
+ const defaults={appearance:'light',accent:'#4387d6',wall:'system1.jpg',motion:false,magnify:true,scale:100,iconSize:75,dockSize:4,sounds:true,widgets:false,desktopWidgets:[],fileAssociations:{canvas:'Pixelmator',md:'Pages',txt:'Preview',png:'Preview',mp4:'QuickTime'}};
  const api=system(),keys=Object.keys(defaults),statusEl=document.getElementById('prefs-status');
  const fileDefaults={canvas:'Pixelmator',md:'Pages',txt:'Preview',png:'Preview',mp4:'QuickTime'};
  const savedAssociations=api?.preferences.get('fileAssociations',fileDefaults)||fileDefaults;
