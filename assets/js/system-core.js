@@ -30,7 +30,7 @@
   for (const p of defaultProfiles) {
     if (!profiles.some(x => x.id===p.id || String(x.username).toLowerCase()===p.username.toLowerCase())) profiles.push({ ...p });
   }
-  const idFor = name => cleanName(name).toLowerCase().replace(/[^\\p{L}\\p{N}_-]+/gu, '-') || 'user';
+  const idFor = name => cleanName(name).toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu, '-') || 'user';
   const params = new URLSearchParams(location.search);
   const queryUser = params.get('user');
   const sessionName = cleanName(params.get('session') || '');
