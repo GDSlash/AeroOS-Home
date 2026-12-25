@@ -4,7 +4,11 @@ const api=()=>window.AeroOS,desk=()=>window.AeroOSDesktop;
 const motion=()=>!!api()?.preferences.get('motion',false);
 const soundOn=()=>api()?.preferences.get('sounds',true)!==false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let audioUnlocked=false;
+let audioUnlocked=false,startupPlayed=false;
+function playStartup(){if(startupPlayed||!soundOn())return;startupPlayed=true;try{const a=new Audio('assets/sounds/startup.mp3');a.volume=.35;a.play().catch(()=>{startupPlayed=false})}catch{startupPlayed=false}}
+window.addEventListener('load',playStartup,{once:true});
+document.addEventListener('pointerdown',()=>{audioUnlocked=true;playStartup()},{once:true});
+document.addEventListener('keydown',()=>{audioUnlocked=true;playStartup()},{once:true});
 function tone(freq=620,duration=.075){
  if(!soundOn()||!audioUnlocked)return;
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration+.02);osc.onended=()=>ctx.close()}catch{}
