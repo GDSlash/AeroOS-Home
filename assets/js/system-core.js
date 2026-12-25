@@ -5,11 +5,11 @@
   const PROFILE_KEY = 'aeroos-profiles';
   const safeParse = (value, fallback) => { try { return value == null ? fallback : JSON.parse(value); } catch { return fallback; } };
   const cleanName = value => String(value || '').trim().replace(/[<>]/g, '').slice(0, 32);
-  const readState = () => safeParse(localStorage.getItem(STATE_KEY), { version: 1, currentUser: 'User', recentApps: [] });
+  const readState = () => safeParse(localStorage.getItem(STATE_KEY), { version: 1, currentUser: 'user', recentApps: [] });
   let state = readState();
   const defaultProfiles = [
     { id: 'administrator', username: 'Administrator', avatar: 'assets/img/avatars/Flower1.png' },
-    { id: 'example', username: 'User', avatar: 'assets/img/avatars/Sailboat.png' }
+    { id: 'example', username: 'user', avatar: 'assets/img/avatars/Sailboat.png' }
   ];
   let profiles = safeParse(localStorage.getItem(PROFILE_KEY), defaultProfiles);
   if (!Array.isArray(profiles)) profiles = defaultProfiles.slice();
@@ -22,7 +22,7 @@
     try { indexedDB.deleteDatabase(String(p.id).toLowerCase()==='gdslash'?'aeroOS-files':'aeroOS-files-'+p.id); } catch {}
   });
   profiles = profiles.filter(p => !removedProfiles.includes(p));
-  profiles.forEach(p => { if (String(p.username).toLowerCase()==='example') p.username='User'; });
+  profiles.forEach(p => { if (String(p.username).toLowerCase()==='example') p.username='user'; });
   for (const p of defaultProfiles) {
     if (!profiles.some(x => x.id===p.id || String(x.username).toLowerCase()===p.username.toLowerCase())) profiles.push({ ...p });
   }
@@ -36,7 +36,7 @@
     const matched = profiles.find(p => p.username.toLowerCase()===cleanName(queryUser).toLowerCase());
     state.currentUser = matched?.username || 'User';
   } else if (!profiles.some(p => p.username.toLowerCase()===String(state.currentUser||'').toLowerCase())) {
-    state.currentUser = 'User';
+    state.currentUser = 'user';
   }
   const persist = () => {
     if (!sessionProfile) localStorage.setItem(STATE_KEY, JSON.stringify(state));
