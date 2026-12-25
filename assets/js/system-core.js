@@ -64,7 +64,7 @@
       create(name, avatar) {
         const username = cleanName(name), id = idFor(username);
         if (!username) throw new Error('Enter a profile name.');
-        if (profiles.some(p => p.id === id)) throw new Error('That profile already exists.');
+        if (profiles.some(p => p.id === id || p.username.toLowerCase() === username.toLowerCase())) throw new Error('That profile already exists.');
         const profile = { id, username, avatar: avatar || 'assets/img/avatars/Flower1.png', created: Date.now() };
         profiles.push(profile); persist(); emit('profiles-changed', { profiles: api.profiles.list() }); return { ...profile };
       },
