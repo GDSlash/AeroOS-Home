@@ -1029,7 +1029,7 @@ document.addEventListener('click',e=>{
    if(!was){sub.classList.add('visible');root.classList.add('selected')}
  }
 },true);
-document.addEventListener('click',e=>{if(!e.target.closest('header')){$('.submenu.visible').forEach(x=>x.classList.remove('visible'));$('header .selected').forEach(x=>x.classList.remove('selected'))}});
+document.addEventListener('click',e=>{if(!e.target.closest('header')){document.querySelectorAll('.submenu.visible').forEach(x=>x.classList.remove('visible'));document.querySelectorAll('header .selected').forEach(x=>x.classList.remove('selected'))}});
 function setClockMode(mode){const el=document.getElementById('clock');if(!el)return;if(mode==='analog'){const d=new Date();el.classList.add('analog');el.title=d.toLocaleTimeString();el.style.setProperty('--clock-hour',((d.getHours()%12)+d.getMinutes()/60)*30+'deg');el.style.setProperty('--clock-minute',d.getMinutes()*6+'deg')}else{el.classList.remove('analog');el.title='';if(typeof updateClock==='function')updateClock()}}
 const clockTick=()=>{const el=document.getElementById('clock');if(el?.classList.contains('analog')){const d=new Date();el.style.setProperty('--clock-hour',((d.getHours()%12)+d.getMinutes()/60)*30+'deg');el.style.setProperty('--clock-minute',d.getMinutes()*6+'deg');el.title=d.toLocaleTimeString()}};
 setInterval(clockTick,1000);
