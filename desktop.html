@@ -1009,7 +1009,7 @@ document.addEventListener('click',e=>{
    const menu=item.closest('header > ul.left > li')?.dataset.aeroMenu||(item.closest('header > ul.right > li')?.querySelector('#clock')?'Clock':null),label=item.dataset.aeroLabel||item.textContent.trim();
    if(item.classList.contains('hasSubMenu')){const nested=item.querySelector(':scope > ul');if(nested){nested.classList.toggle('visible');return}const nestedCommand=actionMap[menu]?.[label];if(nestedCommand)run(nestedCommand,label);else notify('Menu',label+' options are not available yet.');return}
    const command=actionMap[menu]?.[label]||(menu==='aeroOS'&&label.startsWith('Log Out')?'logout':null);if(command)run(command,label);
-   $('.submenu.visible').forEach(x=>x.classList.remove('visible'));$('header .selected').forEach(x=>x.classList.remove('selected'));return;
+   all('.submenu.visible').forEach(x=>x.classList.remove('visible'));all('header .selected').forEach(x=>x.classList.remove('selected'));return;
  }
  const root=e.target.closest('header > ul > li');
  if(root&&root.querySelector(':scope > .submenu')&&!e.target.closest('button')&&!e.target.closest('input')){
