@@ -968,7 +968,7 @@ body.reduce-motion #aeroos-mission-control.open{animation:none}
     })();
 
     // Example:
-    notify("Welcome to AeroOS", "Your new system is ready.");
+    
   </script>
   <script type="module">
     import Webamp from "https://unpkg.com/webamp@^2";
@@ -1016,9 +1016,11 @@ async function ensureDesktopDefaults(){
 let desktopSignature='';
 function openDesktopItem(item){
  if(item.kind==='shortcut'){window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:item.target}}));return}
- const finderWindow=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');
- if(finderWindow){finderWindow.querySelector('iframe').src='applications/Finder.html?folder=Desktop'}
- else{window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:'Finder'}}));setTimeout(()=>{const w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(w)w.querySelector('iframe').src='applications/Finder.html?folder=Desktop'},80)}
+ if(item.kind==='file'&&item.blob&&window.AeroOS?.files){const file=new File([item.blob],item.name,{type:item.mime||item.blob.type||'application/octet-stream',lastModified:item.modified||Date.now()});file.aeroosEntryId=item.id;window.AeroOS.files.open(file);return}
+ const target='applications/Finder.html?open='+encodeURIComponent(item.id);
+ let w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');
+ if(w){w.classList.remove('is-minimized');w.querySelector('iframe').src=target;window.AeroOSDesktop?.focusWindow(w)}
+ else{window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:'Finder'}}));setTimeout(()=>{w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(w)w.querySelector('iframe').src=target},80)}
 }
 async function renderDesktopFiles(){
  try{
@@ -1046,7 +1048,8 @@ async function renderDesktopFiles(){
   desktop.replaceChildren(fragment);
  }catch(e){console.warn('Desktop folder unavailable',e)}
 }
-openFilesDB().then(async db=>{fileDB=db;await ensureDesktopDefaults();await renderDesktopFiles();renderDownloads();setInterval(renderDesktopFiles,1000);setInterval(renderDownloads,2500)}).catch(e=>console.warn('Desktop storage unavailable',e));
+window.addEventListener('aeroos:desktop-files-changed',()=>{desktopSignature='';renderDesktopFiles();renderDownloads()});
+openFilesDB().then(async db=>{fileDB=db;await ensureDesktopDefaults();await renderDesktopFiles();renderDownloads();setInterval(renderDesktopFiles,2500);setInterval(renderDownloads,5000)}).catch(e=>console.warn('Desktop storage unavailable',e));
 })();
 </script>
 
