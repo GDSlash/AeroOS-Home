@@ -14,7 +14,7 @@
 </div><div id="overlay"></div>
 <script>
 (()=>{'use strict';
-const PROFILE=window.parent.AeroOS?.profile?.id||'gdslash',DB=PROFILE==='gdslash'?'aeroOS-files':'aeroOS-files-'+PROFILE,STORE='entries',ROOT='root';let db,all=[],current=ROOT,history=[ROOT],historyIndex=0,selected=null,view='grid',searchTerm='',dragId=null;
+const PROFILE=window.parent.AeroOS?.profile?.id||'example',DB=PROFILE==='gdslash'?'aeroOS-files':'aeroOS-files-'+PROFILE,STORE='entries',ROOT='root';let db,all=[],current=ROOT,history=[ROOT],historyIndex=0,selected=null,view='grid',searchTerm='',dragId=null;
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE)){const s=d.createObjectStore(STORE,{keyPath:'id'});s.createIndex('parent','parent')}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
