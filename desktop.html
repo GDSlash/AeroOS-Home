@@ -683,6 +683,7 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
       </li>
       <li><span id="userparam">GDSlash</span>
         <div class="submenu">
+          <ul><li>Switch User...</li><li>Log Out...</li></ul>
           <ul><li><a href="https://scratch.mit.edu/users/GDSlash" target="_blank" rel="noopener">Scratch</a></li></ul>
           <ul><li><a href="https://github.com/GDSlash" target="_blank" rel="noopener">GitHub</a></li></ul>
         </div>
@@ -960,7 +961,7 @@ const actionMap={
 'View':{'as Icons':'view-grid','as List':'view-list','Clean Up By':'sort','Sort By':'sort','Show View Options':'view-options'},
 'Go':{'Back':'back','Forward':'forward','Enclosing Folder':'enclosing-folder','Go to Folder...':'go-folder','Connect to Server...':'connect-server'},
 'Window':{'Minimize':'minimize','Zoom':'zoom','Cycle Through Windows':'cycle-windows','Bring All to Front':'bring-front'},
-'Help':{'Help Center':'help'},'Clock':{'View as Analog':'clock-analog','View as Digital':'clock-digital','Open Date & Time Preferences...':'preferences'}
+'Help':{'Help Center':'help'},'Clock':{'View as Analog':'clock-analog','View as Digital':'clock-digital','Open Date & Time Preferences...':'preferences'},'User':{'Switch User...':'switch-user','Log Out...':'logout'}
 };
 function run(command,label){
  switch(command){
@@ -974,6 +975,7 @@ function run(command,label){
  case'restart':showDialog('Restart aeroOS?','Your current browser session will reload.',[['Cancel',closeDialog],['Restart',()=>window.AeroOS?.session.restart()]]);break;
  case'shutdown':showDialog('Shut Down aeroOS?','This will return to the login screen. Your locally saved files and settings will remain on this device.',[['Cancel',closeDialog],['Shut Down',()=>window.AeroOS?.session.shutdown()]]);break;
  case'logout':showDialog('Log Out?','Return to the user selection screen?',[['Cancel',closeDialog],['Log Out',()=>window.AeroOS?.session.logout()]]);break;
+ case'switch-user':window.AeroOS?.session.logout();break;
  case'dock':{const box=document.createElement('div'),label=document.createElement('p'),toggle=document.createElement('button'),prefs=document.createElement('button');const enabled=window.AeroOS?.storage.get('magnify',true)!==false;label.textContent='Magnification makes Dock icons grow when you point at them.';toggle.textContent=enabled?'Turn Magnification Off':'Turn Magnification On';toggle.onclick=()=>{const next=!((window.AeroOS?.storage.get('magnify',true))!==false);window.AeroOS?.storage.set('magnify',next);document.body.classList.toggle('no-dock-magnify',!next);closeDialog()};prefs.textContent='More Dock Settings';prefs.onclick=()=>{closeDialog();openApp('System Preferences')};box.append(label,toggle,prefs);showDialog('Dock Settings',box);break}
  case'recent':{const box=document.createElement('div'),items=window.AeroOS?.recent.list()||[];if(!items.length)box.textContent='No recently opened applications.';items.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.style.margin='3px';b.onclick=()=>{closeDialog();openApp(n)};box.append(b)});showDialog('Recent Applications',box);break}
  case'empty-trash':finderCommand('empty-trash');break;
@@ -1014,7 +1016,7 @@ document.addEventListener('click',e=>{
  if(item){
    if(e.target.matches('input,button,a')){if(item.classList.contains('search')){e.stopPropagation();e.stopImmediatePropagation()}return}if(item.classList.contains('spacer'))return;
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   const menu=item.closest('header > ul.left > li')?.dataset.aeroMenu||(item.closest('header > ul.right > li')?.querySelector('#clock')?'Clock':null),label=item.dataset.aeroLabel||item.textContent.trim();
+   const menu=item.closest('header > ul.left > li')?.dataset.aeroMenu||(item.closest('header > ul.right > li')?.querySelector('#clock')?'Clock':item.closest('header > ul.right > li')?.querySelector('#userparam')?'User':null),label=item.dataset.aeroLabel||item.textContent.trim();
    if(item.classList.contains('hasSubMenu')){const nested=item.querySelector(':scope > ul');if(nested){nested.classList.toggle('visible');return}const nestedCommand=actionMap[menu]?.[label];if(nestedCommand)run(nestedCommand,label);else notify('Menu',label+' options are not available yet.');return}
    const command=actionMap[menu]?.[label]||(menu==='aeroOS'&&label.startsWith('Log Out')?'logout':null);if(item.classList.contains('noChoice')&&!command)return;if(command)run(command,label);
    all('.submenu.visible').forEach(x=>x.classList.remove('visible'));all('header .selected').forEach(x=>x.classList.remove('selected'));return;
