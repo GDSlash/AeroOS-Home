@@ -14,6 +14,7 @@ function tone(freq=620,duration=.075){
  if(!soundOn()||!audioUnlocked)return;
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+duration+.02);osc.onended=()=>ctx.close()}catch{}
 }
+window.addEventListener('load',playStartup,{once:true});
 document.addEventListener('pointerdown',()=>{audioUnlocked=true;playStartup()},{once:true});
 document.addEventListener('keydown',()=>{audioUnlocked=true;playStartup()},{once:true});
 const boot=document.createElement('div');boot.id='aeroos-boot-screen';boot.innerHTML='<img src="assets/misc/Logo.png" alt=""><p>STARTING aeroOS</p>';document.body.append(boot);
@@ -82,9 +83,9 @@ $('#widget-open-calendar').addEventListener('click',()=>desk()?.openApp('Calenda
 function init(){
  const layerEl=layer();if(!layerEl||!desk())return;
  all('.aero-window').forEach(bindWindow);refreshDock();
- const observer=new MutationObserver(records=>{for(const rec of records)rec.addedNodes.forEach(n=>{if(n.nodeType===1&&n.matches?.('.aero-window'))bindWindow(n);if(n.nodeType===1)n.querySelectorAll?.('.aero-window').forEach(bindWindow)});refreshDock()});
- observer.observe(layerEl,{childList:true,subtree:true});
  const stateObserver=new MutationObserver(refreshDock);all('.aero-window').forEach(w=>stateObserver.observe(w,{attributes:true,attributeFilter:['class']}));
+ const observer=new MutationObserver(records=>{for(const rec of records)rec.addedNodes.forEach(n=>{if(n.nodeType===1&&n.matches?.('.aero-window')){bindWindow(n);stateObserver.observe(n,{attributes:true,attributeFilter:['class']})}if(n.nodeType===1)n.querySelectorAll?.('.aero-window').forEach(w=>{bindWindow(w);stateObserver.observe(w,{attributes:true,attributeFilter:['class']})})});refreshDock()});
+ observer.observe(layerEl,{childList:true,subtree:true});
  const originalFocus=desk().focusWindow;desk().focusWindow=w=>{const out=originalFocus(w);refreshDock();return out};
  const originalClose=desk().closeWindow;desk().closeWindow=w=>{const out=originalClose(w);refreshDock();return out};
  const originalMin=desk().minimizeWindow;desk().minimizeWindow=w=>{const out=originalMin(w);refreshDock();return out};
