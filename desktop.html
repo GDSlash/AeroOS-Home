@@ -1150,7 +1150,7 @@ function run(command,label){
  case'zoom':window.AeroOSDesktop?.maximizeActive();break;
  case'cycle-windows':window.AeroOSDesktop?.cycleWindow();break;
  case'bring-front':(window.AeroOSDesktop?.getWindows()||[]).forEach(w=>{w.classList.remove('is-minimized');window.AeroOSDesktop.focusWindow(w)});break;
- case'help':showDialog('AeroOS Help Center','Help and troubleshooting documentation is available in the aeroOS GitHub repository.');break;
+ case'help':showDialog('AeroOS Help Center','Keyboard shortcuts:\n• F3 or Ctrl/⌘ + ↑ — Mission Control\n• F4 — Show or hide desktop widgets\n• Ctrl/⌘ + , — System Preferences\n• Ctrl/⌘ + N — New Finder Window\n• Ctrl/⌘ + W — Close active window\n• Ctrl/⌘ + M — Minimize active window\n\nRight-click the desktop for Create New, Upload a File, and Add Widget. Help and troubleshooting documentation is available in the aeroOS repository.');break;
  case'clock-analog':setClockMode('analog');break;
  case'clock-digital':setClockMode('digital');break;
  default:notify('Menu Item',label+' is not available yet.');
