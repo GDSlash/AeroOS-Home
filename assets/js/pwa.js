@@ -1,0 +1,1 @@
+(()=>{'use strict';if(!('serviceWorker'in navigator))return;window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).then(reg=>{reg.update().catch(()=>{})}).catch(err=>console.warn('Offline support could not be enabled:',err))},{once:true})})();
