@@ -24,7 +24,7 @@ const fmt=n=>{if(!Number.isFinite(n))return'0:00';n=Math.max(0,Math.floor(n));re
 function status(t){$('status').textContent=t}
 function openFile(f){if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);video.src=objectUrl;video.style.display='block';$('welcome').style.display='none';video.load();status('Opening · '+f.name)}
 function sync(){const d=video.duration||0,t=video.currentTime||0;if(!seeking)$('seek').value=d?Math.round(t/d*1000):0;$('elapsed').textContent=fmt(t);$('duration').textContent=fmt(d);$('play').textContent=video.paused?'▶':'Ⅱ';$('play').title=video.paused?'Play':'Pause'}
-$('open').onclick=()=>file.click();file.onchange=()=>openFile(file.files[0]);
+$('open').onclick=()=>{try{if(parent.AeroOS?.pickFile)parent.AeroOS.pickFile({accept:'video/*,audio/*,.mov,.mp4,.m4v,.m4a,.mp3,.wav,.aiff,.avi'}).then(openFile);else file.click()}catch{file.click()}};file.onchange=()=>openFile(file.files[0]);window.addEventListener('aeroos:open-file',e=>openFile(e.detail?.file));
 $('play').onclick=()=>{if(!video.src){file.click();return}if(video.paused)video.play().catch(()=>status('Playback could not start'));else video.pause()};
 $('stop').onclick=()=>{video.pause();video.currentTime=0;sync()};$('rewind').onclick=()=>{video.currentTime=Math.max(0,(video.currentTime||0)-10)};$('forward').onclick=()=>{video.currentTime=Math.min(video.duration||Infinity,(video.currentTime||0)+10)};
 $('seek').oninput=()=>{seeking=true;if(video.duration)video.currentTime=video.duration*Number($('seek').value)/1000};$('seek').onchange=()=>{seeking=false;sync()};$('volume').oninput=()=>video.volume=Number($('volume').value);
