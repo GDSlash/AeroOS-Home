@@ -65,7 +65,7 @@
     mp4:'QuickTime',mov:'QuickTime',webm:'QuickTime',mkv:'QuickTime'
   };
   const api = {
-    version: '1.3',
+    version: '1.4',
     get currentUser() { return sessionProfile?.username || state.currentUser; },
     get profile() { return { ...currentProfile() }; },
     profiles: {
