@@ -37,10 +37,16 @@ This is a front-end project, not a real operating system or a virtual machine. I
 
 - **Desktop shell** — wallpaper, desktop shortcuts, Aqua menu bar, clock, Dock, Launchpad, Spotlight, and Notification Center.
 - **Functional menu bar** — About, app launching, Finder commands, file opening, clipboard actions, window controls, recent apps, sleep, logout, restart, and shutdown. Some menu items are explicitly marked or reported as unavailable.
-- **Application windows** — focus management, dragging, maximize/restore, minimize, close, multiple Finder windows, and recovery of the next active window after closing or minimizing.
+- **Application windows** — focus management, pointer-based dragging, resize handles, maximize/restore, minimize, close, and edge/corner snapping. Multiple Finder windows are supported, and closing or minimizing a window restores focus to the next one.
+- **Mission Control** — an overview of open and minimized app windows, with one-click focus/restore and close controls. Open it from the Window menu, with F3, or Ctrl/⌘ + ↑.
+- **Desktop widgets** — a glass clock/date and mini calendar, with a shortcut to Calendar. Toggle the widgets from the Window menu or F4.
+- **Aqua visual system** — shared glossy controls, glass panels, focus states, and consistent styling across built-in apps.
+- **Dock enhancements** — pointer-proximity magnification, running-app indicators, and responsive sizing.
+- **Wallpaper gallery** — the original wallpaper plus three built-in gradient themes; no extra image downloads are required.
+- **Startup and session transitions** — a brief boot animation, shutdown/restart/logout transitions, and optional startup/system chimes. Browser autoplay restrictions may defer the startup sound until the first interaction.
 - **Shared system services** — a common API in `assets/js/system-core.js` for local profiles, profile-scoped storage, preferences, recent apps, notifications, clipboard access, file picking, and file-type associations.
 - **User profiles** — the built-in `Administrator` and `user` profiles can be switched or removed. `Other…` starts a temporary named guest session without creating a saved account. App data, preferences, and Finder storage are separated by profile in this browser.
-- **System Preferences** — live controls for Light/Dark Aqua, accent colour, wallpaper, desktop icon size, Dock size and magnification, reduced motion, interface scale, and local profile management.
+- **System Preferences** — live controls for Light/Dark Aqua, accent colour, wallpaper gallery, desktop icon size, Dock size and magnification, desktop widgets, system sounds, reduced motion, interface scale, and local profile management.
 - **File integration** — Finder stores files in IndexedDB; common file types open in Preview, Code, or QuickTime. Finder uploads and the Preview/QuickTime open dialogs use the shared file picker.
 - **Audio controls** — the menu-bar slider updates accessible audio/video elements in aeroOS windows. Browser and device volume still controls the actual output level for the whole computer.
 - **Notifications** — toast notifications and a session-based Notification Center.
