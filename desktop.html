@@ -981,7 +981,7 @@ async function renderDesktopFiles(){
   desktop.replaceChildren(fragment);
  }catch(e){console.warn('Desktop folder unavailable',e)}
 }
-openFilesDB().then(async db=>{fileDB=db;await ensureDesktopDefaults();await renderDesktopFiles();renderDownloads();setInterval(()=>{renderDesktopFiles();renderDownloads()},900)}).catch(e=>console.warn('Desktop storage unavailable',e));
+openFilesDB().then(async db=>{fileDB=db;await ensureDesktopDefaults();await renderDesktopFiles();renderDownloads();setInterval(renderDesktopFiles,1000);setInterval(renderDownloads,2500)}).catch(e=>console.warn('Desktop storage unavailable',e));
 })();
 </script><script>document.addEventListener('contextmenu',event=>event.preventDefault());</script>
 
