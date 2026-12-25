@@ -49,7 +49,7 @@
       remove(id) {
         if (id === currentProfile()?.id) throw new Error('You cannot delete the active profile.');
         if (profiles.length <= 1) throw new Error('At least one profile must remain.');
-        profiles = profiles.filter(p => p.id !== id); for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('aeroos-profile:'+id+':'))localStorage.removeItem(key)} persist();
+        profiles = profiles.filter(p => p.id !== id); for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key?.startsWith('aeroos-profile:'+id+':'))localStorage.removeItem(key)} try{indexedDB.deleteDatabase(id==='gdslash'?'aeroOS-files':'aeroOS-files-'+id)}catch{} persist();
         emit('profiles-changed', { profiles: api.profiles.list() });
       },
       activate(name) {
