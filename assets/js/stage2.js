@@ -77,8 +77,8 @@ function init(){
  const originalClose=desk().closeWindow;desk().closeWindow=w=>{const out=originalClose(w);refreshDock();return out};
  const originalMin=desk().minimizeWindow;desk().minimizeWindow=w=>{const out=originalMin(w);refreshDock();return out};
  const originalMax=desk().maximizeActive;desk().maximizeActive=()=>{const w=desk().getActiveWindow();if(w)maximize(w);refreshDock()};
- desk().showMissionControl=showMissionControl;window.AeroOSStage2={showMissionControl,toggleWidgets,refreshDock};
- const saved=api()?.preferences.get('widgets',true);widgets.hidden=saved===false;renderWidget();setInterval(renderWidget,30000);api()?.subscribe('preferences-changed',detail=>{if(detail.key==='widgets')widgets.hidden=!detail.value});
+ desk().showMissionControl=showMissionControl;window.AeroOSStage2={showMissionControl,toggleWidgets,addWidget,removeWidget,refreshDock};
+ const saved=api()?.preferences.get('widgets',false);widgets.hidden=saved===false;renderWidgets();setInterval(renderWidgetClock,30000);api()?.subscribe('preferences-changed',detail=>{if(detail.key==='widgets'){widgets.hidden=!detail.value;if(detail.value&&!widgets.children.length)renderWidgets()}if(detail.key==='desktopWidgets')renderWidgets()});
  document.addEventListener('keydown',e=>{
   if(e.key==='F3'||((e.ctrlKey||e.metaKey)&&e.key==='ArrowUp')){e.preventDefault();showMissionControl();return}
   if(e.key==='F4'){e.preventDefault();toggleWidgets();return}
