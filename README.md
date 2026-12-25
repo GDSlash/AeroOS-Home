@@ -192,3 +192,12 @@ aeroOS includes a web app manifest and a service worker for install metadata and
 ## Current milestone
 
 The desktop foundation and visual-overhaul milestones are in place. The application-ecosystem pass now includes persistent Pixelmator canvas and Pages Markdown files, plus a local-draft Mail workflow. The complete-experience pass adds a first-run welcome assistant, keyboard-shortcut help, basic error notifications, and an installable/offline-capable web shell. Browser storage remains local to the current browser profile; it is not a secure account or cloud sync service.
+
+
+## Stability and profile isolation
+
+- Recent applications are stored per profile rather than in the shared system state.
+- The temporary **Other…** session keeps its preferences in tab-scoped session storage and uses a unique temporary file database; explicit logout and shutdown request its cleanup.
+- Desktop-created files open through their configured default application when double-clicked. Desktop icons refresh immediately when the context-menu file actions complete.
+- The login screen adapts to narrow phone and tablet viewports.
+- The offline shell attempts to cache its same-origin assets and the jQuery / Font Awesome dependencies used by the desktop chrome. Embedded third-party apps and live online services still need a connection.
