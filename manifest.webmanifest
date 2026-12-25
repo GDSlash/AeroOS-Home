@@ -1,0 +1,17 @@
+{
+  "name": "aeroOS Web Desktop",
+  "short_name": "aeroOS",
+  "description": "A browser-based desktop environment with a classic Aqua-inspired interface.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dbe9f5",
+  "theme_color": "#4387d6",
+  "icons": [
+    {
+      "src": "./assets/misc/Logo.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
