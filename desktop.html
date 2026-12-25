@@ -1017,7 +1017,7 @@ document.addEventListener('click',e=>{
    if(e.target.matches('input,button,a')){if(item.classList.contains('search')||e.target.matches('input[type=range]')){e.stopPropagation();e.stopImmediatePropagation()}return}if(item.classList.contains('spacer'))return;
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    const menu=item.closest('header > ul.left > li')?.dataset.aeroMenu||(item.closest('header > ul.right > li')?.querySelector('#clock')?'Clock':item.closest('header > ul.right > li')?.querySelector('#userparam')?'User':null),label=item.dataset.aeroLabel||item.textContent.trim();
-   if(item.classList.contains('hasSubMenu')){const nested=item.querySelector(':scope > ul');if(nested){nested.classList.toggle('visible');return}const nestedCommand=actionMap[menu]?.[label];if(nestedCommand)run(nestedCommand,label);else notify('Menu',label+' options are not available yet.');return}
+   if(item.classList.contains('hasSubMenu')){const nested=item.querySelector(':scope > ul');if(nested){nested.classList.toggle('visible');return}const nestedCommand=actionMap[menu]?.[label];if(nestedCommand)run(nestedCommand,label);else notify('Menu',label+' options are not available yet.');all('.submenu.visible').forEach(x=>x.classList.remove('visible'));all('header .selected').forEach(x=>x.classList.remove('selected'));return}
    const command=actionMap[menu]?.[label]||(menu==='aeroOS'&&label.startsWith('Log Out')?'logout':null);if(item.classList.contains('noChoice')&&!command)return;if(command)run(command,label);
    all('.submenu.visible').forEach(x=>x.classList.remove('visible'));all('header .selected').forEach(x=>x.classList.remove('selected'));return;
  }
