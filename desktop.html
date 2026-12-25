@@ -545,7 +545,7 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
             <li>Restart...</li>
             <li class="you-better-not-do-it">Shut Down...</li>
             <li class="spacer"></li>
-            <li class="shortcut" shortcut="⇧⌘Q">Log Out <span id="userparam">User</span>...</li>
+            <li class="shortcut" shortcut="⇧⌘Q">Log Out <span id="userparam">user</span>...</li>
           </ul>
         </div>
       </li>
@@ -706,7 +706,7 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
           </ul>
         </div>
       </li>
-      <li><span id="userparam">User</span>
+      <li><span id="userparam">user</span>
         <div class="submenu">
           <ul><li>Switch User...</li><li>Log Out...</li></ul>
           <ul><li><a href="https://scratch.mit.edu/users/GDSlash" target="_blank" rel="noopener">Scratch</a></li></ul>
@@ -750,7 +750,7 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const userfromparam = params.get('session')?.trim() || params.get('user')?.trim() || 'User';
+    const userfromparam = params.get('session')?.trim() || params.get('user')?.trim() || 'user';
     document.querySelectorAll('#userparam').forEach(el => el.textContent = userfromparam);
 
     function updateClock() {
