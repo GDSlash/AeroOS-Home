@@ -226,27 +226,41 @@
     }
 
     #Desktop {
-        display: flex;
-        align-content: flex-start;
-        flex-direction: column;
-        align-items: flex-end;
-        height: 85vh;
-        padding: 25px;
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(6, minmax(88px, auto));
+        grid-auto-columns: minmax(82px, 100px);
+        align-content: start;
+        justify-content: end;
+        gap: 8px;
+        height: calc(100vh - 112px);
+        max-width: 100%;
+        overflow: auto;
+        padding: 18px;
         position: absolute;
         right: 0;
-        text-align: right;
-        width: 100%;
+        top: 42px;
+        text-align: center;
         z-index: 0;
         pointer-events: none;
+        -webkit-overflow-scrolling: touch;
     }
 
     #Desktop span.icon {
-        display: block;
-        margin: 5px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        margin: 0;
+        min-width: 0;
         text-align: center;
-        transition: all 0.2s;
-        width: auto;
+        transition: transform 0.15s;
+        width: 100%;
+        min-height: 84px;
         pointer-events: auto;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
     }
 
     #Desktop span.icon::after {
@@ -263,7 +277,18 @@
         border: 2px solid transparent;
         border-radius: 6px;
         transition: all 0.2s;
-        width: 75px;
+        width: var(--desktop-icon-size, 75px);
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    #Desktop span.icon::after { max-width: 100%; overflow-wrap: anywhere; font-size: 12px; line-height: 1.25; }
+    @media (max-width: 700px) {
+        #Desktop { grid-template-rows: repeat(5, minmax(72px, auto)); grid-auto-columns: 76px; gap: 5px; padding: 10px 7px; height: calc(100vh - 100px); }
+        #Desktop span.icon { min-height: 70px; }
+        #Desktop span.icon img { width: min(var(--desktop-icon-size, 75px), 56px); }
+        #Desktop span.icon::after { font-size: 10px; margin-bottom: 4px; }
     }
 
     .focus img {
@@ -725,7 +750,7 @@ body.no-dock-magnify footer img:hover{transform:none;margin:0 5px}
 
   <script>
     const params = new URLSearchParams(window.location.search);
-    const userfromparam = params.get('user')?.trim() || 'GDSlash';
+    const userfromparam = params.get('session')?.trim() || params.get('user')?.trim() || 'User';
     document.querySelectorAll('#userparam').forEach(el => el.textContent = userfromparam);
 
     function updateClock() {
@@ -896,15 +921,67 @@ window.addEventListener('aeroos:open-file',e=>{const detail=e.detail||{},file=de
 render()})();
 
 // Downloads stack and shared Finder/desktop IndexedDB folder.
-(()=>{const PROFILE=window.AeroOS?.profile?.id||'gdslash',DB=PROFILE==='gdslash'?'aeroOS-files':'aeroOS-files-'+PROFILE,STORE='entries',ROOT='root',downloadsButton=document.getElementById('dock-downloads'),fan=document.getElementById('downloads-fan');let fileDB=null;
+(()=>{const PROFILE=window.AeroOS?.profile?.id||'example',DB=PROFILE==='gdslash'?'aeroOS-files':'aeroOS-files-'+PROFILE,STORE='entries',ROOT='root',downloadsButton=document.getElementById('dock-downloads'),fan=document.getElementById('downloads-fan');let fileDB=null;
 function openFilesDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'})}})}
 function getEntries(){return new Promise((resolve,reject)=>{if(!fileDB)return resolve([]);const req=fileDB.transaction(STORE).objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
 const iconFor=x=>/\\.(zip|7z|rar|tar|gz)$/i.test(x.name)?'Archive.png':'Generic.png';
 async function renderDownloads(){try{const all=await getEntries(),folder=all.find(x=>x.name==='Downloads'&&x.kind==='folder'&&!x.trashed),items=folder?all.filter(x=>x.parent===folder.id&&!x.trashed).sort((a,b)=>(b.modified||0)-(a.modified||0)).slice(0,6):[];fan.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='download-fan-empty';empty.textContent='No Downloads Yet';fan.append(empty);return}items.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.className='download-fan-item';b.style.setProperty('--fan-angle',(i-(items.length-1)/2)*5+'deg');b.style.setProperty('--fan-y',Math.abs(i-(items.length-1)/2)*3+'px');const img=document.createElement('img');img.src='assets/img/files/'+(item.kind==='folder'?'Folder.png':iconFor(item));img.alt='';const label=document.createElement('span');label.textContent=item.name;label.title=item.name;b.append(img,label);b.onclick=()=>{if(item.blob){const url=URL.createObjectURL(item.blob),a=document.createElement('a');a.href=url;a.download=item.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}else{openApp('Finder');}};fan.append(b)})}catch(e){console.warn('Downloads stack unavailable',e)}}
 downloadsButton.addEventListener('click',e=>{e.stopPropagation();fan.classList.toggle('visible');renderDownloads()});document.addEventListener('click',e=>{if(!e.target.closest('.dock-downloads-wrap'))fan.classList.remove('visible')});openFilesDB().then(db=>{fileDB=db;renderDownloads();setInterval(renderDownloads,2500)}).catch(()=>{});
-// Mirror the contents of Finder's Desktop folder as real desktop items.
-const desktop=document.getElementById('Desktop');async function renderDesktopFiles(){try{const all=await getEntries(),folder=all.find(x=>x.name==='Desktop'&&x.kind==='folder'&&!x.trashed);if(!folder)return;desktop.replaceChildren();all.filter(x=>x.parent===folder.id&&!x.trashed).forEach(item=>{const el=document.createElement('span');el.className='icon';el.dataset.title=item.name;el.dataset.finderFile=item.id;const img=document.createElement('img');img.src=item.kind==='shortcut'&&item.icon?item.icon.replace(/^\.\.\//,''):'assets/img/files/'+(item.kind==='folder'?'Folder.png':iconFor(item));img.alt='';el.append(img);el.addEventListener('click',e=>{e.stopPropagation();desktop.querySelectorAll('.focus').forEach(x=>x.classList.remove('focus'));el.classList.add('focus')});el.addEventListener('dblclick',()=>{if(item.kind==='shortcut'){window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:item.target}}));return}const finderWindow=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(finderWindow){finderWindow.querySelector('iframe').src='applications/Finder.html?folder=Desktop'}else{window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:'Finder'}}));setTimeout(()=>{const w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(w)w.querySelector('iframe').src='applications/Finder.html?folder=Desktop'},50)}});desktop.append(el)})}catch(e){console.warn('Desktop folder unavailable',e)}}
-openFilesDB().then(db=>{fileDB=db;renderDesktopFiles();setInterval(renderDesktopFiles,2500)}).catch(()=>{});
+// Mirror Finder's Desktop folder. Seed its starter items here so the desktop is populated
+// immediately, without waiting for Finder to be opened for the first time.
+const desktop=document.getElementById('Desktop');
+const desktopShortcuts=[
+ {name:'Macintosh HD',target:'Finder',icon:'assets/img/files/Disk.png'},
+ {name:'OS Original',target:'Finder',icon:'assets/img/files/Disk.png'},
+ {name:'Music',target:'Music',icon:'assets/img/apps/Music.png'},
+ {name:'Minecraft',target:'Minecraft',icon:'assets/img/apps/Minecraft.png'}
+];
+const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function ensureDesktopDefaults(){
+ const entries=await getEntries();
+ let folder=entries.find(x=>x.name==='Desktop'&&x.kind==='folder'&&x.parent==='root'&&!x.trashed);
+ const writes=[];
+ if(!folder){folder={id:makeId(),name:'Desktop',parent:'root',kind:'folder',created:Date.now(),modified:Date.now(),system:true};writes.push(folder)}
+ for(const shortcut of desktopShortcuts){
+  if(!entries.some(x=>x.parent===folder.id&&x.name===shortcut.name&&x.kind==='shortcut'&&!x.trashed)){
+   writes.push({id:makeId(),...shortcut,parent:folder.id,kind:'shortcut',created:Date.now(),modified:Date.now(),system:true});
+  }
+ }
+ if(writes.length) await new Promise((resolve,reject)=>{const tx=fileDB.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);writes.forEach(x=>store.put(x));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});
+}
+let desktopSignature='';
+function openDesktopItem(item){
+ if(item.kind==='shortcut'){window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:item.target}}));return}
+ const finderWindow=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');
+ if(finderWindow){finderWindow.querySelector('iframe').src='applications/Finder.html?folder=Desktop'}
+ else{window.dispatchEvent(new CustomEvent('aeroos:open-app',{detail:{app:'Finder'}}));setTimeout(()=>{const w=[...document.querySelectorAll('.aero-window')].find(x=>x.dataset.app==='Finder');if(w)w.querySelector('iframe').src='applications/Finder.html?folder=Desktop'},80)}
+}
+async function renderDesktopFiles(){
+ try{
+  const entries=await getEntries(),folder=entries.find(x=>x.name==='Desktop'&&x.kind==='folder'&&!x.trashed);
+  if(!folder)return;
+  const items=entries.filter(x=>x.parent===folder.id&&!x.trashed);
+  const signature=items.map(x=>[x.id,x.name,x.kind,x.icon||'',x.modified||0].join(':')).join('|');
+  if(signature===desktopSignature)return;
+  desktopSignature=signature;
+  const fragment=document.createDocumentFragment();
+  items.forEach(item=>{
+   const el=document.createElement('span');el.className='icon';el.dataset.title=item.name;el.dataset.finderFile=item.id;el.setAttribute('role','button');el.tabIndex=0;
+   const img=document.createElement('img');img.loading='eager';img.decoding='async';img.alt='';
+   img.src=item.kind==='shortcut'&&item.icon?item.icon.replace(/^\.\.\//,''):'assets/img/files/'+(item.kind==='folder'?'Folder.png':iconFor(item));
+   img.onerror=()=>{img.onerror=null;img.src='assets/img/files/Generic.png'};
+   el.append(img);
+   el.addEventListener('click',e=>{e.stopPropagation();desktop.querySelectorAll('.focus').forEach(x=>x.classList.remove('focus'));el.classList.add('focus')});
+   el.addEventListener('dblclick',e=>{e.preventDefault();openDesktopItem(item)});
+   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDesktopItem(item)}});
+   let lastTap=0;
+   el.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<380){e.preventDefault();openDesktopItem(item);lastTap=0}else lastTap=now},{passive:false});
+   fragment.append(el);
+  });
+  desktop.replaceChildren(fragment);
+ }catch(e){console.warn('Desktop folder unavailable',e)}
+}
+openFilesDB().then(async db=>{fileDB=db;await ensureDesktopDefaults();await renderDesktopFiles();renderDownloads();setInterval(()=>{renderDesktopFiles();renderDownloads()},900)}).catch(e=>console.warn('Desktop storage unavailable',e));
 })();
 </script><script>document.addEventListener('contextmenu',event=>event.preventDefault());</script>
 
