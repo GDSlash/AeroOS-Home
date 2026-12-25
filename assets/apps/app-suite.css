@@ -34,3 +34,14 @@ body[data-appearance="dark"] .prefs-grid>.panel>b{border-color:#586373}
 .wallpaper-swatches button[data-wall="aqua-gradient"]{background:linear-gradient(145deg,#d9f7ff,#6cc6ed 45%,#2466ad)}
 .wallpaper-swatches button[data-wall="sunset-gradient"]{background:linear-gradient(145deg,#ffd7b1,#e98b92 48%,#624d91)}
 .wallpaper-swatches button[data-wall="midnight-gradient"]{background:linear-gradient(145deg,#253b68,#17243f 48%,#080d1a)}
+
+/* Consistent Stage 2 Aqua controls */
+:root{--aero-accent:#4387d6;--aero-glass:rgba(255,255,255,.72)}
+button,.btn{border-color:#9ca9b7;background:linear-gradient(#fff 0%,#f3f7fb 45%,#d7e3ef 100%);box-shadow:inset 0 1px #fff,0 1px 2px #0002;text-shadow:0 1px #fff;transition:background .12s,box-shadow .12s,transform .12s}
+button:hover,.btn:hover{border-color:var(--aero-accent);background:linear-gradient(#fff,#d7eaff);box-shadow:inset 0 1px #fff,0 0 0 1px color-mix(in srgb,var(--aero-accent) 24%,transparent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--aero-accent);outline-offset:2px}
+.panel{border-color:#b8c6d3;background:linear-gradient(145deg,#ffffffed,#edf5fce8);box-shadow:0 4px 14px #183a5b12,inset 0 1px #fff}
+.top{border-color:#c3d4e4}
+body[data-appearance="dark"] button,body[data-appearance="dark"] .btn{background:linear-gradient(#667789,#354557);border-color:#8194a8;text-shadow:0 1px #17202b}
+body[data-appearance="dark"] .panel{border-color:#5b7188;background:linear-gradient(145deg,#394a5d,#273747);box-shadow:0 4px 14px #0003,inset 0 1px #ffffff18}
+@media(max-width:650px){.wallpaper-swatches button{height:48px}}
